@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Eraser, Download, MessageCircle, Copy, Check, Clock, AlertCircle } from 'lucide-react';
+import { Sparkles, Eraser, Download, MessageCircle, Copy, Check, Clock, AlertCircle, RefreshCw } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Card } from '@/components/Card';
 import { NumField, num } from './NumField';
 import { formatMoney, todayISO, formatDate } from '@/lib/format';
 import { generateInvoicePdf, type InvoiceReportData } from '@/lib/pdfInvoice';
+import { TEMPLATES } from '@/lib/reminderTemplates';
 import { downloadPdf, sharePdfFile, type PdfDownloadResult } from '@/lib/pdfShare';
 import { useToast } from '@/components/Toast';
 import { PdfDeliveryNotice } from './PdfDeliveryNotice';
@@ -27,6 +28,7 @@ export function InvoiceReminder() {
   const [dueDate, setDueDate] = useState('');
   const [lateFeePct, setLateFeePct] = useState('0');
   const [tone, setTone] = useState<Tone>('Polite');
+  const [templateIdx, setTemplateIdx] = useState(0);
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [download, setDownload] = useState<PdfDownloadResult | null>(null);
@@ -39,6 +41,7 @@ export function InvoiceReminder() {
     setDueDate(d.toISOString().split('T')[0]);
     setLateFeePct('2');
     setTone('Firm');
+    setTemplateIdx(0);
   };
 
   const clearAll = () => {
@@ -47,6 +50,7 @@ export function InvoiceReminder() {
     setDueDate('');
     setLateFeePct('0');
     setTone('Polite');
+    setTemplateIdx(0);
   };
 
   const amt = num(amount);
@@ -62,19 +66,30 @@ export function InvoiceReminder() {
   }, [dueDate]);
 
   const message = useMemo(() => {
-    const name = clientName.trim() || 'there';
-    const amtStr = formatMoney(amt, currency.symbol);
-    const totalStr = formatMoney(totalPayable, currency.symbol);
-    const dueStr = dueDate ? formatDate(dueDate) : 'the agreed due date';
+    const vars = {
+      name: clientName.trim() || 'there',
+      amtStr: formatMoney(amt, currency.symbol),
+      totalStr: formatMoney(totalPayable, currency.symbol),
+      dueStr: dueDate ? formatDate(dueDate) : 'the agreed due date',
+      days: daysOverdue,
+      fee,
+    };
+    const templates = TEMPLATES[tone];
+    return templates[templateIdx % templates.length](vars);
+  }, [clientName, amt, totalPayable, dueDate, daysOverdue, fee, tone, templateIdx, currency.symbol]);
 
-    if (tone === 'Polite') {
-      return `Hi ${name},\n\nHope you're doing well! This is a friendly reminder that invoice #${dueDate || '—'} for ${amtStr} was due on ${dueStr}.${daysOverdue > 0 ? ` It's now ${daysOverdue} day${daysOverdue === 1 ? '' : 's'} overdue.` : ''}\n\nCould you please arrange the payment at your earliest convenience? Total payable: ${totalStr}${fee > 0 ? ` (including ${fee}% late fee)` : ''}.\n\nThank you!\n— Sent via iLoveMyProfit.com`;
-    }
-    if (tone === 'Firm') {
-      return `Dear ${name},\n\nThis is a formal reminder that your payment of ${amtStr}, due on ${dueStr}, remains outstanding${daysOverdue > 0 ? ` — ${daysOverdue} days overdue` : ''}.\n\nTotal payable: ${totalStr}${fee > 0 ? ` (includes ${fee}% late fee as per agreed terms)` : ''}.\n\nPlease settle this within the next 3 business days to avoid further late fees or service pause.\n\nRegards,\n— Sent via iLoveMyProfit.com`;
-    }
-    return `${name.toUpperCase()} — URGENT PAYMENT NOTICE\n\nDespite previous reminders, your invoice of ${amtStr} (due ${dueStr}) is now ${daysOverdue} days overdue.\n\nTOTAL PAYABLE: ${totalStr}${fee > 0 ? ` (includes ${fee}% late fee)` : ''}\n\nImmediate payment is required within 48 hours to avoid account suspension and legal collection steps.\n\n— Sent via iLoveMyProfit.com`;
-  }, [clientName, amt, totalPayable, dueDate, daysOverdue, fee, tone, currency.symbol]);
+  const cycleTemplate = () => {
+    setTemplateIdx((i) => (i + 1) % TEMPLATES[tone].length);
+  };
+
+  const selectTemplate = (idx: number) => {
+    setTemplateIdx(idx);
+  };
+
+  const changeTone = (t: Tone) => {
+    setTone(t);
+    setTemplateIdx(0);
+  };
 
   const saveAndLog = () => {
     const data: InvoiceReportData = {
@@ -114,8 +129,6 @@ export function InvoiceReminder() {
   };
 
   const whatsappMessage = [
-    'Payment Reminder — iLoveMyProfit',
-    '',
     `Client Name: ${clientName.trim() || '—'}`,
     `Invoice Amount: ${formatMoney(amt, currency.symbol)}`,
     `Due Date: ${dueDate ? formatDate(dueDate) : '—'}`,
@@ -139,7 +152,8 @@ export function InvoiceReminder() {
     const result = await sharePdfFile(
       doc,
       'iLoveMyProfit-Payment-Reminder.pdf',
-      whatsappMessage
+      whatsappMessage,
+      { omitBrandingFooter: true }
     );
     if (result.status === 'downloaded') {
       setDownload(result.download ?? null);
@@ -232,7 +246,7 @@ export function InvoiceReminder() {
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setTone(t.id)}
+                  onClick={() => changeTone(t.id)}
                   aria-pressed={tone === t.id}
                   className={`flex flex-col items-start rounded-xl px-4 py-2.5 transition-all duration-200 ${
                     tone === t.id
@@ -272,9 +286,38 @@ export function InvoiceReminder() {
         </div>
 
         <div className="mt-5 flex-1">
-          <label htmlFor="inv-message" className="mb-2 block text-xs font-semibold uppercase tracking-wide text-muted">
-            Ready-to-Send Message
-          </label>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <label htmlFor="inv-message" className="text-xs font-semibold uppercase tracking-wide text-muted">
+              Ready-to-Send Message
+            </label>
+            <div className="flex items-center gap-1.5" role="group" aria-label="Message template variation">
+              {[0, 1, 2].map((idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => selectTemplate(idx)}
+                  aria-pressed={templateIdx === idx}
+                  aria-label={`Template ${idx + 1}`}
+                  className={`h-6 w-6 rounded-full text-[11px] font-bold transition-all duration-200 ${
+                    templateIdx === idx
+                      ? 'bg-accent text-white shadow-sm'
+                      : 'border border-line bg-app text-muted hover:border-accent hover:text-accent'
+                  }`}
+                >
+                  {idx + 1}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={cycleTemplate}
+                aria-label="Switch to next template"
+                className="flex items-center gap-1 rounded-full border border-line bg-app px-2.5 py-1 text-[11px] font-semibold text-muted transition-colors hover:border-accent hover:text-accent"
+              >
+                <RefreshCw size={11} aria-hidden="true" />
+                Switch
+              </button>
+            </div>
+          </div>
           <textarea
             id="inv-message"
             value={message}

@@ -61,6 +61,11 @@ export interface PdfShareResult {
   download?: PdfDownloadResult;
 }
 
+export interface PdfShareOptions {
+  /** Skips the iLoveMyProfit footer line for clean client-facing messages. */
+  omitBrandingFooter?: boolean;
+}
+
 /**
  * Mobile path: shares the actual PDF file through the OS share sheet so the
  * user picks WhatsApp with the file attached. Desktop path (or when file
@@ -70,7 +75,8 @@ export interface PdfShareResult {
 export async function sharePdfFile(
   doc: jsPDF,
   filename: string,
-  message = 'Here is my iLoveMyProfit report.'
+  message = 'Here is my iLoveMyProfit report.',
+  options: PdfShareOptions = {}
 ): Promise<PdfShareResult> {
   const nav = navigator as Navigator & {
     canShare?: (data: { files?: File[] }) => boolean;
@@ -94,7 +100,9 @@ export async function sharePdfFile(
   // No file-share support: download + open WhatsApp with the full itemized
   // breakdown pre-filled, since the file itself must be attached manually.
   const download = downloadPdf(doc, filename);
-  const fullMessage = `${message}\n\nGenerated via iLoveMyProfit.com (Full PDF report downloaded — attach PDF if needed).`;
+  const fullMessage = options.omitBrandingFooter
+    ? message
+    : `${message}\n\nGenerated via iLoveMyProfit.com (Full PDF report downloaded — attach PDF if needed).`;
   openInNewTab(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullMessage)}`);
   return { status: 'downloaded', download };
 }
