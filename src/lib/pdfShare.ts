@@ -35,6 +35,25 @@ export function downloadPdf(doc: jsPDF, filename: string): PdfDownloadResult {
   return { url, filename };
 }
 
+/**
+ * Opens a URL in a new tab via a temporary anchor click. A user-gesture
+ * programmatic click is not popup-blocked, unlike window.open from async code.
+ */
+function openInNewTab(url: string): void {
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.style.position = 'fixed';
+  a.style.opacity = '0';
+  a.style.pointerEvents = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    if (a.parentNode) a.parentNode.removeChild(a);
+  }, 1000);
+}
+
 export type PdfShareStatus = 'shared' | 'cancelled' | 'downloaded';
 
 export interface PdfShareResult {
@@ -42,23 +61,28 @@ export interface PdfShareResult {
   download?: PdfDownloadResult;
 }
 
-export function buildPdfFile(doc: jsPDF, filename: string): File {
-  const blob = doc.output('blob');
-  return new File([blob], filename, { type: 'application/pdf' });
-}
-
-/** Shares the actual PDF file when supported; otherwise downloads it with a visible backup link. */
-export async function sharePdfFile(doc: jsPDF, filename: string): Promise<PdfShareResult> {
+/**
+ * Mobile path: shares the actual PDF file through the OS share sheet so the
+ * user picks WhatsApp with the file attached. Desktop path (or when file
+ * sharing is unavailable): downloads the PDF and opens WhatsApp Web with a
+ * pre-filled message so the user attaches the downloaded file.
+ */
+export async function sharePdfFile(
+  doc: jsPDF,
+  filename: string,
+  summaryText = 'Here is my iLoveMyProfit report.'
+): Promise<PdfShareResult> {
   const nav = navigator as Navigator & {
     canShare?: (data: { files?: File[] }) => boolean;
   };
 
   if (typeof nav.share === 'function' && typeof window.File === 'function') {
     try {
-      const file = buildPdfFile(doc, filename);
-      const fileShareAllowed = typeof nav.canShare !== 'function' || nav.canShare({ files: [file] });
+      const blob = doc.output('blob');
+      const pdfFile = new File([blob], filename, { type: 'application/pdf' });
+      const fileShareAllowed = typeof nav.canShare !== 'function' || nav.canShare({ files: [pdfFile] });
       if (fileShareAllowed) {
-        await nav.share({ files: [file], title: 'iLoveMyProfit Report' });
+        await nav.share({ files: [pdfFile], title: 'iLoveMyProfit Report', text: summaryText });
         return { status: 'shared' };
       }
     } catch (err) {
@@ -67,5 +91,8 @@ export async function sharePdfFile(doc: jsPDF, filename: string): Promise<PdfSha
     }
   }
 
-  return { status: 'downloaded', download: downloadPdf(doc, filename) };
+  // No file-share support: download + open WhatsApp with the download ready.
+  const download = downloadPdf(doc, filename);
+  openInNewTab(`https://api.whatsapp.com/send?text=${encodeURIComponent(summaryText)}`);
+  return { status: 'downloaded', download };
 }

@@ -103,11 +103,15 @@ export function ProfitCalculator() {
 
   const handleWhatsApp = async () => {
     const doc = buildDoc();
-    const result = await sharePdfFile(doc, 'iLoveMyProfit-Report.pdf');
+    const result = await sharePdfFile(
+      doc,
+      'iLoveMyProfit-Report.pdf',
+      'My Profit Check report from iLoveMyProfit: net profit, fees and margin after costs.'
+    );
     if (result.status === 'downloaded') {
       setDownload(result.download ?? null);
       setNotice('Your browser cannot attach files directly. Download the PDF below, then attach it in WhatsApp.');
-      showToast('PDF downloaded — open WhatsApp and attach this file to your chat.', 'info');
+      showToast('PDF downloaded! Attach it directly in WhatsApp.', 'info');
       setTimeout(() => setNotice(null), 6000);
     }
   };

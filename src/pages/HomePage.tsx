@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { NavBar } from '@/components/NavBar';
 import { Footer } from '@/components/Footer';
 import { CookieBanner } from '@/components/CookieBanner';
@@ -46,8 +47,17 @@ const FAQ_ITEMS: FaqItem[] = [
   },
 ];
 
+const VALID_TABS = ['profit', 'breakeven', 'invoice'];
+
 export default function HomePage() {
-  const [activeTab, setActiveTab] = useState('profit');
+  const { hash } = useLocation();
+  const [activeTab, setActiveTab] = useState(() =>
+    VALID_TABS.includes(hash.slice(1)) ? hash.slice(1) : 'profit'
+  );
+
+  useEffect(() => {
+    if (VALID_TABS.includes(hash.slice(1))) setActiveTab(hash.slice(1));
+  }, [hash]);
 
   return (
     <>

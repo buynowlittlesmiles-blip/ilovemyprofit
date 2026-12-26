@@ -86,11 +86,15 @@ export function BreakEvenCalculator() {
 
   const handleWhatsApp = async () => {
     const doc = buildDoc();
-    const result = await sharePdfFile(doc, 'iLoveMyProfit-BreakEven-Report.pdf');
+    const result = await sharePdfFile(
+      doc,
+      'iLoveMyProfit-BreakEven-Report.pdf',
+      'My Break-Even report from iLoveMyProfit: target orders, daily goals and revenue needed to cover costs.'
+    );
     if (result.status === 'downloaded') {
       setDownload(result.download ?? null);
       setNotice('Your browser cannot attach files directly. Download the PDF below, then attach it in WhatsApp.');
-      showToast('PDF downloaded — open WhatsApp and attach this file to your chat.', 'info');
+      showToast('PDF downloaded! Attach it directly in WhatsApp.', 'info');
       setTimeout(() => setNotice(null), 6000);
     }
   };

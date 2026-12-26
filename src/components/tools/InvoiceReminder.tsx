@@ -123,11 +123,15 @@ export function InvoiceReminder() {
 
   const handleWhatsApp = async () => {
     const doc = buildDoc();
-    const result = await sharePdfFile(doc, 'iLoveMyProfit-Payment-Reminder.pdf');
+    const result = await sharePdfFile(
+      doc,
+      'iLoveMyProfit-Payment-Reminder.pdf',
+      `Payment reminder from iLoveMyProfit for ${clientName.trim() || 'an outstanding invoice'}: ${daysOverdue} days overdue, total payable ${formatMoney(totalPayable, currency.symbol)}.`
+    );
     if (result.status === 'downloaded') {
       setDownload(result.download ?? null);
       setNotice('Your browser cannot attach files directly. Download the PDF below, then attach it in WhatsApp.');
-      showToast('PDF downloaded — open WhatsApp and attach this file to your chat.', 'info');
+      showToast('PDF downloaded! Attach it directly in WhatsApp.', 'info');
       setTimeout(() => setNotice(null), 6000);
     }
   };
