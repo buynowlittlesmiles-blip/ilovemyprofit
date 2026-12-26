@@ -9,11 +9,13 @@ import { NumField, num, fmt, fmtN } from './NumField';
 import { formatMoney, formatNumber } from '@/lib/format';
 import { generateBreakEvenPdf, type BreakEvenReportData } from '@/lib/pdfBreakEven';
 import { downloadPdf, sharePdfFile, type PdfDownloadResult } from '@/lib/pdfShare';
+import { useToast } from '@/components/Toast';
 import { PdfDeliveryNotice } from './PdfDeliveryNotice';
 import { jsPDF } from 'jspdf';
 
 export function BreakEvenCalculator() {
   const { currency, addRecent } = useApp();
+  const { showToast } = useToast();
   const [fixed, setFixed] = useState('');
   const [price, setPrice] = useState('');
   const [cost, setCost] = useState('');
@@ -79,6 +81,7 @@ export function BreakEvenCalculator() {
     const result = downloadPdf(doc, 'iLoveMyProfit-BreakEven-Report.pdf');
     setDownload(result);
     setNotice('PDF download started. If it did not appear, use the link below.');
+    showToast('Your PDF report is downloading now.', 'success');
   };
 
   const handleWhatsApp = async () => {
@@ -87,6 +90,7 @@ export function BreakEvenCalculator() {
     if (result.status === 'downloaded') {
       setDownload(result.download ?? null);
       setNotice('Your browser cannot attach files directly. Download the PDF below, then attach it in WhatsApp.');
+      showToast('PDF downloaded — open WhatsApp and attach this file to your chat.', 'info');
       setTimeout(() => setNotice(null), 6000);
     }
   };

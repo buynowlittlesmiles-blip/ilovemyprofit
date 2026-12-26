@@ -2,6 +2,7 @@ import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AppProvider } from '@/context/AppContext';
+import { ToastProvider } from '@/components/Toast';
 import { SeoMeta } from '@/components/SeoMeta';
 import { Footer } from '@/components/Footer';
 import { NavBar } from '@/components/NavBar';
@@ -26,6 +27,7 @@ function InnerPages({ children }: { children: React.ReactNode }) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <ToastProvider>
     <AppProvider>
       <BrowserRouter>
         <SeoMeta />
@@ -42,5 +44,6 @@ createRoot(document.getElementById('root')!).render(
         </Suspense>
       </BrowserRouter>
     </AppProvider>
+    </ToastProvider>
   </StrictMode>
 );

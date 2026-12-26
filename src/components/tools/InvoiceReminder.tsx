@@ -7,6 +7,7 @@ import { NumField, num } from './NumField';
 import { formatMoney, todayISO, formatDate } from '@/lib/format';
 import { generateInvoicePdf, type InvoiceReportData } from '@/lib/pdfInvoice';
 import { downloadPdf, sharePdfFile, type PdfDownloadResult } from '@/lib/pdfShare';
+import { useToast } from '@/components/Toast';
 import { PdfDeliveryNotice } from './PdfDeliveryNotice';
 import { jsPDF } from 'jspdf';
 
@@ -20,6 +21,7 @@ type Tone = (typeof TONES)[number]['id'];
 
 export function InvoiceReminder() {
   const { currency, addRecent } = useApp();
+  const { showToast } = useToast();
   const [clientName, setClientName] = useState('');
   const [amount, setAmount] = useState('');
   const [dueDate, setDueDate] = useState('');
@@ -116,6 +118,7 @@ export function InvoiceReminder() {
     const result = downloadPdf(doc, 'iLoveMyProfit-Payment-Reminder.pdf');
     setDownload(result);
     setNotice('PDF download started. If it did not appear, use the link below.');
+    showToast('Your PDF notice is downloading now.', 'success');
   };
 
   const handleWhatsApp = async () => {
@@ -124,6 +127,7 @@ export function InvoiceReminder() {
     if (result.status === 'downloaded') {
       setDownload(result.download ?? null);
       setNotice('Your browser cannot attach files directly. Download the PDF below, then attach it in WhatsApp.');
+      showToast('PDF downloaded — open WhatsApp and attach this file to your chat.', 'info');
       setTimeout(() => setNotice(null), 6000);
     }
   };
