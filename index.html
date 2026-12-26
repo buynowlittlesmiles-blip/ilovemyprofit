@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>iLoveMyProfit — Free Profit Calculator, Break-Even & Payment Recovery Toolkit</title>
+    <meta name="description" content="Free 3-in-1 business toolkit: calculate true profit after platform fees, find your break-even point & daily sales goals, and generate overdue invoice payment reminders. No signup." />
+    <link rel="canonical" href="https://ilovemyprofit.com/" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#059669" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="iLoveMyProfit" />
+    <meta property="og:title" content="iLoveMyProfit — Free Profit Calculator, Break-Even & Payment Recovery Toolkit" />
+    <meta property="og:description" content="Calculate true profit after fees, set break-even sales goals, and recover overdue payments. Free, fast, no signup." />
+    <meta property="og:url" content="https://ilovemyprofit.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://ilovemyprofit.com/og-image.svg" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="iLoveMyProfit — Free Profit, Break-Even & Payment Recovery Toolkit" />
+    <meta name="twitter:description" content="Calculate true profit after fees, set break-even sales goals, and recover overdue payments. Free, fast, no signup." />
+    <meta name="twitter:image" content="https://ilovemyprofit.com/og-image.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Prevent dark-mode flash: applied before first paint -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('ilmp-theme');
+          if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Structured data: WebApplication -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "iLoveMyProfit",
+      "url": "https://ilovemyprofit.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "description": "Free 3-in-1 business toolkit: true profit & fee calculator, break-even and daily sales goal planner, and overdue invoice payment reminder generator.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "featureList": [
+        "True profit and platform fee calculator",
+        "Break-even point and daily sales goal calculator",
+        "Overdue invoice and payment reminder generator",
+        "Downloadable branded PDF reports",
+        "WhatsApp sharing"
+      ]
+    }
+    </script>
+
+    <!-- Structured data: FAQPage -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I calculate my true profit after platform fees?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Subtract your product cost, platform/gateway fees (selling price x fee %), and ad or delivery costs from your selling price. The iLoveMyProfit Profit Check tool does this instantly and shows your profit margin percentage." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a break-even point and how is it calculated?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Your break-even point is the number of orders you need each month so revenue covers all fixed costs. Divide your monthly fixed costs by your profit per order (selling price minus cost per order)." }
+        },
+        {
+          "@type": "Question",
+          "name": "How can I recover an overdue invoice politely?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Send a clear reminder with the invoice amount, due date, days overdue, and total payable including any late fee. iLoveMyProfit generates a ready-to-send message in Polite, Firm, or Urgent tones that you can copy or send via WhatsApp." }
+        },
+        {
+          "@type": "Question",
+          "name": "How much do platforms like Shopify, Amazon, or Fiverr charge in fees?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Typical rates: Shopify around 2.9% gateway fees, Upwork 10%, Amazon around 15%, Fiverr 20%, and Foodpanda up to 30%. Enter your exact rate in the Profit Check tool to see the real impact on your margin." }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

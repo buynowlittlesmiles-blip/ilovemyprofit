@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --c-app: 248 250 252;
+  --c-card: 255 255 255;
+  --c-line: 226 232 240;
+  --c-accent: 5 150 105;
+  --c-ink: 15 23 42;
+  --c-muted: 100 116 139;
+  color-scheme: light;
+}
+
+.dark {
+  --c-app: 11 17 32;
+  --c-card: 30 41 59;
+  --c-line: 51 65 85;
+  --c-accent: 16 185 129;
+  --c-ink: 241 245 249;
+  --c-muted: 148 163 184;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-app text-ink font-sans antialiased transition-colors duration-300;
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: rgb(var(--c-accent) / 0.25);
+}
+
+.card-lift {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px -12px rgb(2 44 34 / 0.22);
+}
+
+.num-swap {
+  transition: color 0.2s ease, background-color 0.3s ease;
+}
+
+/* Slim scrollbar for dropdown panels */
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgb(var(--c-muted) / 0.4);
+  border-radius: 999px;
+}

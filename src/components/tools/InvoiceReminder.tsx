@@ -1,0 +1,307 @@
+import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Sparkles, Eraser, Download, MessageCircle, Copy, Check, Clock, AlertCircle } from 'lucide-react';
+import { useApp } from '@/context/AppContext';
+import { Card } from '@/components/Card';
+import { NumField, num } from './NumField';
+import { formatMoney, todayISO, formatDate } from '@/lib/format';
+import { generateInvoicePdf, type InvoiceReportData } from '@/lib/pdfInvoice';
+import { downloadPdf, sharePdfFile, type PdfDownloadResult } from '@/lib/pdfShare';
+import { PdfDeliveryNotice } from './PdfDeliveryNotice';
+import { jsPDF } from 'jspdf';
+
+const TONES = [
+  { id: 'Polite', desc: 'Friendly nudge' },
+  { id: 'Firm', desc: 'Clear & direct' },
+  { id: 'Urgent', desc: 'Final notice' },
+] as const;
+
+type Tone = (typeof TONES)[number]['id'];
+
+export function InvoiceReminder() {
+  const { currency, addRecent } = useApp();
+  const [clientName, setClientName] = useState('');
+  const [amount, setAmount] = useState('');
+  const [dueDate, setDueDate] = useState('');
+  const [lateFeePct, setLateFeePct] = useState('0');
+  const [tone, setTone] = useState<Tone>('Polite');
+  const [copied, setCopied] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [download, setDownload] = useState<PdfDownloadResult | null>(null);
+
+  const loadExample = () => {
+    setClientName('Acme Trading Co.');
+    setAmount('45000');
+    const d = new Date();
+    d.setDate(d.getDate() - 18);
+    setDueDate(d.toISOString().split('T')[0]);
+    setLateFeePct('2');
+    setTone('Firm');
+  };
+
+  const clearAll = () => {
+    setClientName('');
+    setAmount('');
+    setDueDate('');
+    setLateFeePct('0');
+    setTone('Polite');
+  };
+
+  const amt = num(amount);
+  const fee = num(lateFeePct);
+  const lateFeeAmount = (amt * fee) / 100;
+  const totalPayable = amt + lateFeeAmount;
+
+  const daysOverdue = useMemo(() => {
+    if (!dueDate) return 0;
+    const due = new Date(dueDate + 'T00:00:00').getTime();
+    const now = new Date(todayISO() + 'T00:00:00').getTime();
+    return Math.max(0, Math.floor((now - due) / 86400000));
+  }, [dueDate]);
+
+  const message = useMemo(() => {
+    const name = clientName.trim() || 'there';
+    const amtStr = formatMoney(amt, currency.symbol);
+    const totalStr = formatMoney(totalPayable, currency.symbol);
+    const dueStr = dueDate ? formatDate(dueDate) : 'the agreed due date';
+
+    if (tone === 'Polite') {
+      return `Hi ${name},\n\nHope you're doing well! This is a friendly reminder that invoice #${dueDate || '—'} for ${amtStr} was due on ${dueStr}.${daysOverdue > 0 ? ` It's now ${daysOverdue} day${daysOverdue === 1 ? '' : 's'} overdue.` : ''}\n\nCould you please arrange the payment at your earliest convenience? Total payable: ${totalStr}${fee > 0 ? ` (including ${fee}% late fee)` : ''}.\n\nThank you!\n— Sent via iLoveMyProfit.com`;
+    }
+    if (tone === 'Firm') {
+      return `Dear ${name},\n\nThis is a formal reminder that your payment of ${amtStr}, due on ${dueStr}, remains outstanding${daysOverdue > 0 ? ` — ${daysOverdue} days overdue` : ''}.\n\nTotal payable: ${totalStr}${fee > 0 ? ` (includes ${fee}% late fee as per agreed terms)` : ''}.\n\nPlease settle this within the next 3 business days to avoid further late fees or service pause.\n\nRegards,\n— Sent via iLoveMyProfit.com`;
+    }
+    return `${name.toUpperCase()} — URGENT PAYMENT NOTICE\n\nDespite previous reminders, your invoice of ${amtStr} (due ${dueStr}) is now ${daysOverdue} days overdue.\n\nTOTAL PAYABLE: ${totalStr}${fee > 0 ? ` (includes ${fee}% late fee)` : ''}\n\nImmediate payment is required within 48 hours to avoid account suspension and legal collection steps.\n\n— Sent via iLoveMyProfit.com`;
+  }, [clientName, amt, totalPayable, dueDate, daysOverdue, fee, tone, currency.symbol]);
+
+  const saveAndLog = () => {
+    const data: InvoiceReportData = {
+      clientName,
+      amount: amt,
+      dueDate,
+      lateFeePercent: fee,
+      tone,
+      daysOverdue,
+      lateFeeAmount,
+      totalPayable,
+      message,
+    };
+    addRecent({
+      type: 'invoice',
+      label: `Reminder — ${clientName || 'Client'}`,
+      subline: `${formatMoney(totalPayable, currency.symbol)} · ${daysOverdue}d overdue`,
+    });
+    return data;
+  };
+
+  const buildDoc = (): jsPDF => {
+    saveAndLog();
+    const doc = new jsPDF();
+    generateInvoicePdf(doc, {
+      clientName,
+      amount: amt,
+      dueDate,
+      lateFeePercent: fee,
+      tone,
+      daysOverdue,
+      lateFeeAmount,
+      totalPayable,
+      message,
+    }, currency);
+    return doc;
+  };
+
+  const handlePdf = () => {
+    const doc = buildDoc();
+    const result = downloadPdf(doc, 'iLoveMyProfit-Payment-Reminder.pdf');
+    setDownload(result);
+    setNotice('PDF download started. If it did not appear, use the link below.');
+  };
+
+  const handleWhatsApp = async () => {
+    const doc = buildDoc();
+    const result = await sharePdfFile(doc, 'iLoveMyProfit-Payment-Reminder.pdf');
+    if (result.status === 'downloaded') {
+      setDownload(result.download ?? null);
+      setNotice('Your browser cannot attach files directly. Download the PDF below, then attach it in WhatsApp.');
+      setTimeout(() => setNotice(null), 6000);
+    }
+  };
+
+  const handleCopy = async () => {
+    saveAndLog();
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-2">
+      {/* ============ LEFT: INPUTS ============ */}
+      <Card as="section" ariaLabel="Payment reminder inputs" className="p-5 sm:p-6">
+        <div className="mb-5 flex items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-ink">Invoice Details</h2>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={loadExample}
+              className="flex items-center gap-1.5 rounded-lg border border-line bg-app px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-accent hover:text-accent"
+            >
+              <Sparkles size={13} aria-hidden="true" />
+              Load Example
+            </button>
+            <button
+              type="button"
+              onClick={clearAll}
+              className="flex items-center gap-1.5 rounded-lg border border-line bg-app px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-red-400 hover:text-red-500"
+            >
+              <Eraser size={13} aria-hidden="true" />
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="inv-client" className="text-sm font-medium text-ink">
+              Client Name <span className="text-red-500" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="inv-client"
+              type="text"
+              value={clientName}
+              onChange={(e) => setClientName(e.target.value)}
+              placeholder="e.g. Acme Trading Co."
+              className="rounded-xl border border-line bg-app px-3.5 py-2.5 text-sm font-semibold text-ink outline-none transition-colors duration-200 placeholder:font-normal placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20"
+            />
+          </div>
+
+          <NumField
+            id="inv-amount"
+            label="Pending Amount"
+            value={amount}
+            onChange={setAmount}
+            symbol={currency.symbol}
+            required
+          />
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="inv-due" className="text-sm font-medium text-ink">
+              Due Date
+            </label>
+            <input
+              id="inv-due"
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="tnum rounded-xl border border-line bg-app px-3.5 py-2.5 text-sm font-semibold text-ink outline-none transition-colors duration-200 focus:border-accent focus:ring-2 focus:ring-accent/20"
+            />
+          </div>
+
+          <NumField id="inv-fee" label="Late Fee % (optional)" value={lateFeePct} onChange={setLateFeePct} suffix="%" />
+
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium text-ink">Message Tone</legend>
+            <div className="flex flex-wrap gap-2">
+              {TONES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTone(t.id)}
+                  aria-pressed={tone === t.id}
+                  className={`flex flex-col items-start rounded-xl px-4 py-2.5 transition-all duration-200 ${
+                    tone === t.id
+                      ? 'bg-accent text-white shadow-sm'
+                      : 'border border-line bg-app text-muted hover:border-accent hover:text-accent'
+                  }`}
+                >
+                  <span className="text-xs font-bold">{t.id}</span>
+                  <span className={`text-[10px] ${tone === t.id ? 'text-white/80' : 'text-muted'}`}>{t.desc}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+      </Card>
+
+      {/* ============ RIGHT: RESULTS + MESSAGE ============ */}
+      <Card as="aside" ariaLabel="Payment reminder preview" className="flex flex-col p-5 sm:p-6">
+        <h2 className="mb-5 text-base font-bold text-ink">Live Preview</h2>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div className="rounded-xl bg-app p-4">
+            <div className="mb-1 flex items-center gap-2">
+              <Clock size={15} className="text-amber-500" aria-hidden="true" />
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted">Days Overdue</span>
+            </div>
+            <p className="tnum text-2xl font-extrabold text-ink">{daysOverdue}</p>
+          </div>
+          <div className="rounded-xl bg-accent/10 p-4">
+            <div className="mb-1 flex items-center gap-2">
+              <AlertCircle size={15} className="text-accent" aria-hidden="true" />
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted">Total Payable</span>
+            </div>
+            <p className="tnum text-2xl font-extrabold text-accent">{formatMoney(totalPayable, currency.symbol)}</p>
+            {fee > 0 && <p className="mt-1 text-xs text-muted">incl. {formatMoney(lateFeeAmount, currency.symbol)} late fee</p>}
+          </div>
+        </div>
+
+        <div className="mt-5 flex-1">
+          <label htmlFor="inv-message" className="mb-2 block text-xs font-semibold uppercase tracking-wide text-muted">
+            Ready-to-Send Message
+          </label>
+          <textarea
+            id="inv-message"
+            value={message}
+            readOnly
+            rows={10}
+            className="thin-scroll w-full resize-none rounded-xl border border-line bg-app px-4 py-3 text-sm leading-relaxed text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            aria-label="Generated payment reminder message"
+          />
+        </div>
+
+        <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            type="button"
+            onClick={handleCopy}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-app px-4 py-3 text-sm font-semibold text-ink transition-all duration-200 hover:border-accent hover:text-accent"
+          >
+            {copied ? <Check size={16} className="text-accent" aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+            {copied ? 'Copied!' : 'Copy Message'}
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            type="button"
+            onClick={handlePdf}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:brightness-110"
+          >
+            <Download size={16} aria-hidden="true" />
+            Download PDF Notice
+          </motion.button>
+        </div>
+        <motion.button
+          whileTap={{ scale: 0.97 }}
+          type="button"
+          onClick={handleWhatsApp}
+          className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-700 transition-all duration-200 hover:bg-emerald-500/20 dark:text-emerald-300"
+        >
+          <MessageCircle size={16} aria-hidden="true" />
+          Send PDF via WhatsApp
+        </motion.button>
+
+        {notice && (
+          <PdfDeliveryNotice
+            message={notice}
+            downloadUrl={download?.url ?? null}
+            filename={download?.filename ?? 'iLoveMyProfit-Payment-Reminder.pdf'}
+          />
+        )}
+      </Card>
+    </div>
+  );
+}
