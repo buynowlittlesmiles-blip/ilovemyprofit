@@ -1,5 +1,5 @@
 import { LogoMark } from '@/components/Logo';
-import { formatMoney, formatNumber, formatDate } from '@/lib/format';
+import { formatMoney, formatNumber } from '@/lib/format';
 import type { Currency } from '@/context/AppContext';
 
 const BRAND_TAGLINE = 'Generated free at iLoveMyProfit.com — Calculate Profit, Break-Even & Invoices in Seconds';
@@ -38,7 +38,11 @@ export function buildPdf(
   const headerH = 26;
   const footerH = 14;
   const counter: PageCounter = { page: 0, total: 0 };
-  const dateStr = formatDate(new Date().toISOString().split('T')[0]);
+  const dateStr = new Date().toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
 
   const ctx: RenderCtx = {
     doc,

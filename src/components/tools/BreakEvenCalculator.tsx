@@ -76,6 +76,17 @@ export function BreakEvenCalculator() {
     return doc;
   };
 
+  const whatsappMessage = [
+    'Break-Even Goal — iLoveMyProfit',
+    '',
+    `Monthly Fixed Costs: ${formatMoney(fx, currency.symbol)}`,
+    `Selling Price (per order): ${formatMoney(p, currency.symbol)}`,
+    `Cost Per Order: ${formatMoney(c, currency.symbol)}`,
+    `Monthly Break-Even Orders: ${Math.ceil(beOrders)}`,
+    `Daily Orders Target: ${dailyOrders.toFixed(1)}`,
+    `Daily Revenue Target: ${formatMoney(dailyRevenue, currency.symbol)}`,
+  ].join('\n');
+
   const handlePdf = () => {
     const doc = buildDoc();
     const result = downloadPdf(doc, 'iLoveMyProfit-BreakEven-Report.pdf');
@@ -89,7 +100,7 @@ export function BreakEvenCalculator() {
     const result = await sharePdfFile(
       doc,
       'iLoveMyProfit-BreakEven-Report.pdf',
-      'My Break-Even report from iLoveMyProfit: target orders, daily goals and revenue needed to cover costs.'
+      whatsappMessage
     );
     if (result.status === 'downloaded') {
       setDownload(result.download ?? null);

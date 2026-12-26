@@ -93,6 +93,19 @@ export function ProfitCalculator() {
     return doc;
   };
 
+  const whatsappMessage = [
+    'Profit Check — iLoveMyProfit',
+    '',
+    `Platform/Market: ${platform?.name ?? 'Custom'}`,
+    `Selling Price: ${formatMoney(p, currency.symbol)}`,
+    `Product Cost: ${formatMoney(c, currency.symbol)}`,
+    `Fee %: ${f}%`,
+    `Ad/Delivery Cost: ${formatMoney(a, currency.symbol)}`,
+    `Total Fees: ${formatMoney(feeAmount, currency.symbol)}`,
+    `Net Profit: ${formatMoney(netProfit, currency.symbol)}`,
+    `Profit Margin: ${margin.toFixed(1)}%`,
+  ].join('\n');
+
   const handlePdf = () => {
     const doc = buildDoc();
     const result = downloadPdf(doc, 'iLoveMyProfit-Report.pdf');
@@ -106,7 +119,7 @@ export function ProfitCalculator() {
     const result = await sharePdfFile(
       doc,
       'iLoveMyProfit-Report.pdf',
-      'My Profit Check report from iLoveMyProfit: net profit, fees and margin after costs.'
+      whatsappMessage
     );
     if (result.status === 'downloaded') {
       setDownload(result.download ?? null);

@@ -2,37 +2,43 @@
 
 ## Product intent & audience
 
-- "iLoveMyProfit" — web app with three calculator tabs: Profit Check, Break-Even Goal, and Payment Reminder (tab names now canonical per user).
-- Each tool generates a branded PDF report (title: "iLoveMyProfit Report") with per-tool summary text: Profit = net profit + margin; Break-Even = target orders + daily goals; Payment Reminder = client, days overdue, total payable.
-- Core flows: PDF download, PDF sharing via WhatsApp. Audience: small-business/freelancer users, mobile-first, WhatsApp-heavy markets.
-- Footer navigation includes content/legal pages: Guides, About Us, Contact Us, Privacy Policy, Terms of Service, Affiliate Disclosure (pages may exist or be aspirational).
-- Brand email: ilovemyprofit.official@gmail.com.
+- "iLoveMyProfit" — web app with three calculator tabs: Profit Check, Break-Even Goal, and Payment Reminder (tab names canonical).
+- Each tool generates a branded PDF report (title: "iLoveMyProfit Report") plus a WhatsApp share flow.
+- Audience: small-business/freelancer users, mobile-first, WhatsApp-heavy markets.
+- Footer navigation includes content/legal pages: Guides, About Us, Contact Us, Privacy Policy, Terms of Service, Affiliate Disclosure (existence not verified).
+- Brand email: ilovemyprofit.official@gmail.com; brand site referenced as iLoveMyProfit.com in share footers.
 
 ## Brand personality & voice
 
 - Professional, polished identity ("iLoveMyProfit" branding on PDFs and footer).
-- Assistant tone: plain, helpful, action-oriented; toasts phrased as direct instructions (e.g., "PDF downloaded! Attach it directly in WhatsApp.").
+- Assistant tone: plain, helpful, action-oriented; toasts phrased as direct instructions.
 
 ## Visual design & UX direction
 
 - Stack: Vite + React, Tailwind CSS with custom theme/utility classes.
-- Toast system built in-project (no external library); green "downloading now" toast on PDF download.
-- Footer top section: 3-column desktop grid — (1) logo + short tagline, (2) "Tools & Guides" vertical list, (3) "Company & Legal" vertical list; stacks cleanly (centered) on mobile. Bottom bar: copyright left, email right.
-- UX pattern: silent success paths — no message when user cancels a share sheet; visible backup link on downloads for hesitant browsers.
+- In-project toast system (no library); green "downloading now" toast on PDF download.
+- Footer top: 3-column desktop grid — logo/tagline, "Tools & Guides" list, "Company & Legal" list; stacks centered on mobile. Bottom bar: copyright left, email right.
+- UX pattern: silent success paths — no toast on canceled share sheets; visible backup download link on desktop flows.
 
 ## Decisions, constraints & rationale
 
-- WhatsApp share flow (shared handler in `src/lib/pdfShare.ts`, used by all three tabs):
-  - Mobile with file support (`navigator.canShare` + files check): `navigator.share({ files: [pdfFile], title: 'iLoveMyProfit Report', text: summaryText })`.
-  - Desktop / no file-share support: download PDF AND open `https://api.whatsapp.com/send?text=...` in a new tab via temporary `<a target="_blank" rel="noopener noreferrer">` click (popup-blocker-proof), plus toast "PDF downloaded! Attach it directly in WhatsApp."
-- PDF download uses Blob + hidden anchor link kept briefly in DOM; backup link remains as fallback.
-- Footer tool links deep-link to homepage tabs via hashes (e.g., `/#breakeven`); revisit if routing changes.
-- PDF/download/share helpers centralized in shared lib rather than duplicated per tab.
+- PDF date: header uses the user's exact local system date via `toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' })` — never UTC-derived or hardcoded dates (UTC caused wrong-day reports in many timezones).
+- WhatsApp share (`src/lib/pdfShare.ts`, shared across all tabs):
+  - Mobile with file support: share the actual PDF file plus a full itemized text breakdown with real calculated values.
+  - Desktop / no file-share support: download the PDF AND open `https://api.whatsapp.com/send?text=...` via temporary anchor (`target="_blank" rel="noopener noreferrer"`, popup-blocker-proof) with the itemized breakdown pre-filled.
+  - WhatsApp messages must always be itemized with real numbers — never generic placeholder sentences. Per-tool fields:
+    - Profit Check: Platform/Market, Selling Price, Product Cost, Fee %, Ad/Delivery Cost, Total Fees, Net Profit, Profit Margin %.
+    - Break-Even Goal: Monthly Fixed Costs, Selling Price, Cost Per Order, Monthly Break-Even Orders, Daily Orders Target, Daily Revenue Target.
+    - Payment Reminder: Client Name, Invoice Amount, Due Date, Days Overdue, Late Fee, Total Payable, full reminder message.
+  - Messages end with footer line: "Generated via iLoveMyProfit.com (Full PDF report downloaded — attach PDF if needed)."
+- PDF download uses Blob + temporary hidden anchor; backup link remains as fallback.
+- Footer tool links deep-link to homepage tabs via hashes (e.g., `/#breakeven`).
+- PDF/download/share helpers centralized in shared lib (`src/lib/pdfShare.ts`, `src/lib/pdfBrand.ts`) rather than duplicated per tab.
 
 ## Open questions & assumptions
 
 - Exact PDF branding assets (logo, colors, fonts) not yet captured.
-- Assumed all three tabs share identical PDF behavior beyond their summary text.
+- User has not yet confirmed the mobile share sheet shows file + itemized numbers after the latest fix.
 - Whether WhatsApp Web/desktop needs deeper integration is unresolved.
 - `navigator.share`-with-files edge cases beyond the desktop fallback not documented; feature-detection assumed sufficient.
-- Footer legal/content pages (Guides, About, etc.) — actual pages/routes not yet verified to exist.
+- Footer legal/content pages — actual routes not verified to exist.

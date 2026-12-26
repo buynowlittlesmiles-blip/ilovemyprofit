@@ -70,7 +70,7 @@ export interface PdfShareResult {
 export async function sharePdfFile(
   doc: jsPDF,
   filename: string,
-  summaryText = 'Here is my iLoveMyProfit report.'
+  message = 'Here is my iLoveMyProfit report.'
 ): Promise<PdfShareResult> {
   const nav = navigator as Navigator & {
     canShare?: (data: { files?: File[] }) => boolean;
@@ -82,7 +82,7 @@ export async function sharePdfFile(
       const pdfFile = new File([blob], filename, { type: 'application/pdf' });
       const fileShareAllowed = typeof nav.canShare !== 'function' || nav.canShare({ files: [pdfFile] });
       if (fileShareAllowed) {
-        await nav.share({ files: [pdfFile], title: 'iLoveMyProfit Report', text: summaryText });
+        await nav.share({ files: [pdfFile], title: 'iLoveMyProfit Report', text: message });
         return { status: 'shared' };
       }
     } catch (err) {
@@ -91,8 +91,10 @@ export async function sharePdfFile(
     }
   }
 
-  // No file-share support: download + open WhatsApp with the download ready.
+  // No file-share support: download + open WhatsApp with the full itemized
+  // breakdown pre-filled, since the file itself must be attached manually.
   const download = downloadPdf(doc, filename);
-  openInNewTab(`https://api.whatsapp.com/send?text=${encodeURIComponent(summaryText)}`);
+  const fullMessage = `${message}\n\nGenerated via iLoveMyProfit.com (Full PDF report downloaded — attach PDF if needed).`;
+  openInNewTab(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullMessage)}`);
   return { status: 'downloaded', download };
 }

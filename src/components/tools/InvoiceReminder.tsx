@@ -113,6 +113,19 @@ export function InvoiceReminder() {
     return doc;
   };
 
+  const whatsappMessage = [
+    'Payment Reminder — iLoveMyProfit',
+    '',
+    `Client Name: ${clientName.trim() || '—'}`,
+    `Invoice Amount: ${formatMoney(amt, currency.symbol)}`,
+    `Due Date: ${dueDate ? formatDate(dueDate) : '—'}`,
+    `Days Overdue: ${daysOverdue}`,
+    `Late Fee (${fee}%): ${formatMoney(lateFeeAmount, currency.symbol)}`,
+    `Total Payable: ${formatMoney(totalPayable, currency.symbol)}`,
+    '',
+    message,
+  ].join('\n');
+
   const handlePdf = () => {
     const doc = buildDoc();
     const result = downloadPdf(doc, 'iLoveMyProfit-Payment-Reminder.pdf');
@@ -126,7 +139,7 @@ export function InvoiceReminder() {
     const result = await sharePdfFile(
       doc,
       'iLoveMyProfit-Payment-Reminder.pdf',
-      `Payment reminder from iLoveMyProfit for ${clientName.trim() || 'an outstanding invoice'}: ${daysOverdue} days overdue, total payable ${formatMoney(totalPayable, currency.symbol)}.`
+      whatsappMessage
     );
     if (result.status === 'downloaded') {
       setDownload(result.download ?? null);
