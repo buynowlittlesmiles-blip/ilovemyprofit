@@ -3,6 +3,8 @@ import { ArrowRight, Clock } from 'lucide-react';
 import { NavBar } from '@/components/NavBar';
 import { Footer } from '@/components/Footer';
 import { PageHeader } from '@/components/PageHeader';
+import { AffiliateDirectory } from '@/components/AffiliateShowcase';
+import { TOOL_ROUTES, PLATFORM_ROUTES } from '@/lib/seoRoutes';
 
 const GUIDES = [
   {
@@ -153,6 +155,43 @@ export default function GuidesPage() {
               </article>
             ))}
           </div>
+        </div>
+
+        <section aria-label="Popular platform calculators" className="mx-auto max-w-4xl px-4 pb-8">
+          <div className="rounded-2xl border border-line bg-card p-6 shadow-soft sm:p-8">
+            <h2 className="text-xl font-bold text-ink sm:text-2xl">Popular Platform Calculators</h2>
+            <p className="mt-2 text-sm text-muted">
+              Free, no-signup calculators for every major platform — check your true profit after fees in seconds.
+            </p>
+            <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {TOOL_ROUTES.map((t) => (
+                <li key={t.path}>
+                  <Link
+                    to={t.path}
+                    className="card-lift flex items-center justify-between rounded-xl border border-line bg-app px-4 py-3 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+                  >
+                    {t.name}
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+              {PLATFORM_ROUTES.map((p) => (
+                <li key={p.path}>
+                  <Link
+                    to={p.path}
+                    className="card-lift flex items-center justify-between rounded-xl border border-line bg-app px-4 py-3 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+                  >
+                    {p.platformName} Profit Calculator ({p.fee}%)
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <div className="mx-auto max-w-4xl px-4 pb-4">
+          <AffiliateDirectory />
         </div>
       </main>
       <Footer />

@@ -6,6 +6,7 @@ import { CookieBanner } from '@/components/CookieBanner';
 import { AdSlot } from '@/components/AdSlot';
 import { RecentCalculations } from '@/components/RecentCalculations';
 import { AffiliateShowcase } from '@/components/AffiliateShowcase';
+import type { CalcType } from '@/context/AppContext';
 import { HowItWorks } from '@/components/HowItWorks';
 import { Faq, type FaqItem } from '@/components/Faq';
 import { ProfitCalculator } from '@/components/tools/ProfitCalculator';
@@ -92,7 +93,7 @@ export default function HomePage() {
         </div>
 
         <div className="mx-auto max-w-7xl px-4 pb-4">
-          <AffiliateShowcase />
+          <AffiliateShowcase slot={activeTab as CalcType} />
           <HowItWorks />
           <div className="mt-14">
             <Faq items={FAQ_ITEMS} title="Business Profit, Fees & Payment FAQs" />

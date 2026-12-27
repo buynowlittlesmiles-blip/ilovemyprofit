@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Sparkles,
@@ -16,7 +16,7 @@ import { StackedBar } from '@/components/StackedBar';
 import { AnimatedNumber } from '@/components/AnimatedNumber';
 import { NumField, num, fmt } from './NumField';
 import { PlatformSelect } from './PlatformSelect';
-import { DEFAULT_PLATFORM, type Platform } from '@/lib/platforms';
+import { DEFAULT_PLATFORM, ALL_PLATFORMS, type Platform } from '@/lib/platforms';
 import { formatMoney } from '@/lib/format';
 import { generateProfitPdf } from '@/lib/pdfProfit';
 import { downloadPdf, sharePdfFile, type PdfDownloadResult } from '@/lib/pdfShare';
@@ -24,13 +24,22 @@ import { useToast } from '@/components/Toast';
 import { PdfDeliveryNotice } from './PdfDeliveryNotice';
 import { jsPDF } from 'jspdf';
 
-export function ProfitCalculator() {
+export function ProfitCalculator({
+  presetPlatform,
+  presetFee,
+}: {
+  presetPlatform?: string;
+  presetFee?: number;
+} = {}) {
   const { currency, addRecent } = useApp();
   const { showToast } = useToast();
-  const [platform, setPlatform] = useState<Platform | null>(null);
+  const [platform, setPlatform] = useState<Platform | null>(() => {
+    if (!presetPlatform) return null;
+    return ALL_PLATFORMS.find((pl) => pl.name === presetPlatform) ?? null;
+  });
   const [price, setPrice] = useState('');
   const [cost, setCost] = useState('');
-  const [feePct, setFeePct] = useState('');
+  const [feePct, setFeePct] = useState(() => (presetFee != null ? String(presetFee) : ''));
   const [adCost, setAdCost] = useState('0');
   const [notice, setNotice] = useState<string | null>(null);
   const [download, setDownload] = useState<PdfDownloadResult | null>(null);
@@ -39,6 +48,15 @@ export function ProfitCalculator() {
     setPlatform(p);
     setFeePct(String(p.fee));
   };
+
+  useEffect(() => {
+    if (!presetPlatform) return;
+    const found = ALL_PLATFORMS.find((pl) => pl.name === presetPlatform);
+    if (found) {
+      setPlatform(found);
+      setFeePct(String(found.fee));
+    }
+  }, [presetPlatform]);
 
   const loadExample = () => {
     setPlatform(DEFAULT_PLATFORM);

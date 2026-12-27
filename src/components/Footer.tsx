@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
 import { Mail, Heart } from 'lucide-react';
 import { LogoMark } from '@/components/Logo';
+import { TOOL_ROUTES, PLATFORM_ROUTES } from '@/lib/seoRoutes';
 
 const toolsLinks = [
-  { to: '/#profit', label: 'Profit Check' },
-  { to: '/#breakeven', label: 'Break-Even Goal' },
-  { to: '/#invoice', label: 'Payment Reminder' },
+  ...TOOL_ROUTES.map((t) => ({ to: t.path, label: t.name })),
   { to: '/guides', label: 'Guides' },
 ];
 
@@ -60,6 +59,26 @@ export function Footer() {
             </ul>
           </nav>
         </div>
+
+        <nav aria-label="Popular platform calculators" className="mt-8 border-t border-line pt-6">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-ink">Popular Platform Calculators</h3>
+          <ul className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 sm:justify-start">
+            {TOOL_ROUTES.map((t) => (
+              <li key={t.path}>
+                <Link to={t.path} className="text-sm font-semibold text-muted transition-colors hover:text-accent">
+                  {t.name}
+                </Link>
+              </li>
+            ))}
+            {PLATFORM_ROUTES.map((p) => (
+              <li key={p.path}>
+                <Link to={p.path} className="text-sm text-muted transition-colors hover:text-accent">
+                  {p.platformName} Profit Calculator
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <div className="mt-8 flex flex-col items-center gap-2 border-t border-line pt-6 md:flex-row md:justify-between">
           <p className="text-xs text-muted">© 2026 iLoveMyProfit.com — All rights reserved.</p>

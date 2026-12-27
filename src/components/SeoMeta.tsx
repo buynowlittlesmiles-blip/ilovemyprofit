@@ -1,5 +1,10 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { TOOL_ROUTES, PLATFORM_ROUTES } from '@/lib/seoRoutes';
+
+const ROUTE_META: Record<string, { title: string; description: string }> = Object.fromEntries(
+  [...TOOL_ROUTES, ...PLATFORM_ROUTES].map((r) => [r.path, { title: r.title, description: r.description }])
+);
 
 const META: Record<string, { title: string; description: string }> = {
   '/': {
@@ -43,7 +48,7 @@ export function SeoMeta() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const meta = META[pathname] ?? META['/'];
+    const meta = META[pathname] ?? ROUTE_META[pathname] ?? META['/'];
     document.title = meta.title;
 
     const setMeta = (attr: 'name' | 'property', key: string, content: string) => {
