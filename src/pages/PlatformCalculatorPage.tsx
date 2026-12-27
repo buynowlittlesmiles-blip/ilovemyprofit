@@ -14,7 +14,7 @@ export default function PlatformCalculatorPage({ route }: { route: PlatformRoute
 
   return (
     <>
-      <NavBar activeTab="profit" onTabChange={() => {}} />
+      <NavBar />
       <main id="main-content">
         <section aria-label="Platform profit calculator" className="mx-auto max-w-7xl px-4 pt-8 sm:pt-12">
           <header className="mx-auto max-w-3xl text-center">

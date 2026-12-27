@@ -90,7 +90,7 @@ const GUIDES = [
 export default function GuidesPage() {
   return (
     <>
-      <NavBar activeTab="" onTabChange={() => {}} />
+      <NavBar />
       <main id="main-content">
         <PageHeader
           h1="Business Profit & Payment Guides"

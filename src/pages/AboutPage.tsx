@@ -25,7 +25,7 @@ const VALUES = [
 export default function AboutPage() {
   return (
     <>
-      <NavBar activeTab="" onTabChange={() => {}} />
+      <NavBar />
       <main id="main-content">
         <PageHeader
           h1="About iLoveMyProfit"

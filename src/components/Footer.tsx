@@ -80,20 +80,21 @@ export function Footer() {
           </ul>
         </nav>
 
-        <div className="mt-8 flex flex-col items-center gap-2 border-t border-line pt-6 md:flex-row md:justify-between">
-          <p className="text-xs text-muted">© 2026 iLoveMyProfit.com — All rights reserved.</p>
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-400 md:flex-row">
+          <p className="text-center md:text-left">© 2026 iLoveMyProfit.com — All rights reserved.</p>
+          <p className="flex items-center justify-center gap-1.5">
+            Built with
+            <Heart size={11} className="shrink-0 text-accent" aria-hidden="true" />
+            <span>for sellers and freelancers worldwide</span>
+          </p>
           <a
             href="mailto:ilovemyprofit.official@gmail.com"
-            className="flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-accent"
+            className="flex items-center gap-1.5 transition-colors hover:text-accent"
           >
             <Mail size={13} aria-hidden="true" />
             ilovemyprofit.official@gmail.com
           </a>
         </div>
-
-        <p className="mt-4 flex items-center justify-center gap-1 text-[11px] text-muted">
-          Built with <Heart size={11} className="text-accent" aria-hidden="true" /> for sellers and freelancers worldwide
-        </p>
       </div>
     </footer>
   );

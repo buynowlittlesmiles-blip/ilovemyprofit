@@ -21,7 +21,7 @@ export default function ContactPage() {
 
   return (
     <>
-      <NavBar activeTab="" onTabChange={() => {}} />
+      <NavBar />
       <main id="main-content">
         <PageHeader
           h1="Contact Us"

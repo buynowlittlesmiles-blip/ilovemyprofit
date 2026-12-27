@@ -40,6 +40,10 @@ export const TOOL_ROUTES: ToolRoute[] = [
   },
 ];
 
+export const TOOL_ROUTE_BY_TAB: Record<ToolRoute['tab'], ToolRoute> = Object.fromEntries(
+  TOOL_ROUTES.map((t) => [t.tab, t])
+) as Record<ToolRoute['tab'], ToolRoute>;
+
 export interface PlatformRoute {
   path: string;
   platformName: string;

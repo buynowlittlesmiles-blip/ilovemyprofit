@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Sparkles,
@@ -17,6 +18,7 @@ import { AnimatedNumber } from '@/components/AnimatedNumber';
 import { NumField, num, fmt } from './NumField';
 import { PlatformSelect } from './PlatformSelect';
 import { DEFAULT_PLATFORM, ALL_PLATFORMS, type Platform } from '@/lib/platforms';
+import { PLATFORM_ROUTES } from '@/lib/seoRoutes';
 import { formatMoney } from '@/lib/format';
 import { generateProfitPdf } from '@/lib/pdfProfit';
 import { downloadPdf, sharePdfFile, type PdfDownloadResult } from '@/lib/pdfShare';
@@ -33,6 +35,7 @@ export function ProfitCalculator({
 } = {}) {
   const { currency, addRecent } = useApp();
   const { showToast } = useToast();
+  const navigate = useNavigate();
   const [platform, setPlatform] = useState<Platform | null>(() => {
     if (!presetPlatform) return null;
     return ALL_PLATFORMS.find((pl) => pl.name === presetPlatform) ?? null;
@@ -47,6 +50,8 @@ export function ProfitCalculator({
   const onSelectPlatform = (p: Platform) => {
     setPlatform(p);
     setFeePct(String(p.fee));
+    const route = PLATFORM_ROUTES.find((r) => r.platformName === p.name);
+    if (route) navigate(route.path, { replace: true });
   };
 
   useEffect(() => {

@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { NavBar } from '@/components/NavBar';
 import { Footer } from '@/components/Footer';
 import { CookieBanner } from '@/components/CookieBanner';
 import { AdSlot } from '@/components/AdSlot';
 import { RecentCalculations } from '@/components/RecentCalculations';
-import { AffiliateShowcase } from '@/components/AffiliateShowcase';
-import type { CalcType } from '@/context/AppContext';
+import { AffiliateDirectory } from '@/components/AffiliateShowcase';
 import { HowItWorks } from '@/components/HowItWorks';
 import { Faq, type FaqItem } from '@/components/Faq';
 import { ProfitCalculator } from '@/components/tools/ProfitCalculator';
@@ -52,17 +50,11 @@ const VALID_TABS = ['profit', 'breakeven', 'invoice'];
 
 export default function HomePage() {
   const { hash } = useLocation();
-  const [activeTab, setActiveTab] = useState(() =>
-    VALID_TABS.includes(hash.slice(1)) ? hash.slice(1) : 'profit'
-  );
-
-  useEffect(() => {
-    if (VALID_TABS.includes(hash.slice(1))) setActiveTab(hash.slice(1));
-  }, [hash]);
+  const activeTab = VALID_TABS.includes(hash.slice(1)) ? hash.slice(1) : 'profit';
 
   return (
     <>
-      <NavBar activeTab={activeTab} onTabChange={setActiveTab} />
+      <NavBar />
 
       <main id="main-content">
         <section aria-label="Hero and calculator" className="mx-auto max-w-7xl px-4 pt-8 sm:pt-12">
@@ -93,7 +85,7 @@ export default function HomePage() {
         </div>
 
         <div className="mx-auto max-w-7xl px-4 pb-4">
-          <AffiliateShowcase slot={activeTab as CalcType} />
+          <AffiliateDirectory />
           <HowItWorks />
           <div className="mt-14">
             <Faq items={FAQ_ITEMS} title="Business Profit, Fees & Payment FAQs" />

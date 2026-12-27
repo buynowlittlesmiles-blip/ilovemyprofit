@@ -3,7 +3,6 @@ import { NavBar } from '@/components/NavBar';
 import { Footer } from '@/components/Footer';
 import { CookieBanner } from '@/components/CookieBanner';
 import { AdSlot } from '@/components/AdSlot';
-import { AffiliateShowcase } from '@/components/AffiliateShowcase';
 import { ProfitCalculator } from '@/components/tools/ProfitCalculator';
 import { BreakEvenCalculator } from '@/components/tools/BreakEvenCalculator';
 import { InvoiceReminder } from '@/components/tools/InvoiceReminder';
@@ -16,7 +15,7 @@ export default function ToolPage({ route }: { route: ToolRoute }) {
 
   return (
     <>
-      <NavBar activeTab={route.tab} onTabChange={() => {}} />
+      <NavBar />
       <main id="main-content">
         <section aria-label="Calculator" className="mx-auto max-w-7xl px-4 pt-8 sm:pt-12">
           <header className="mx-auto max-w-3xl text-center">
@@ -37,10 +36,6 @@ export default function ToolPage({ route }: { route: ToolRoute }) {
 
         <div className="mx-auto mt-8 max-w-7xl px-4">
           <AdSlot id="ad-slot-1" label="Advertisement" />
-        </div>
-
-        <div className="mx-auto max-w-7xl px-4 pb-4">
-          <AffiliateShowcase slot={route.tab} />
         </div>
       </main>
       <Footer />

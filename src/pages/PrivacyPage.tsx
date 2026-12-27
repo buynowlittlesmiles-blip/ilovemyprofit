@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/PageHeader';
 export default function PrivacyPage() {
   return (
     <>
-      <NavBar activeTab="" onTabChange={() => {}} />
+      <NavBar />
       <main id="main-content">
         <PageHeader
           h1="Privacy Policy"

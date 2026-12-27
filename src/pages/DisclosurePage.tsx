@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/PageHeader';
 export default function DisclosurePage() {
   return (
     <>
-      <NavBar activeTab="" onTabChange={() => {}} />
+      <NavBar />
       <main id="main-content">
         <PageHeader
           h1="Affiliate Disclosure"
