@@ -40,7 +40,8 @@ export function AdSlot({ id, label = 'Advertisement', className = '' }: AdSlotPr
     const invokeScript = document.createElement('script');
     invokeScript.type = 'text/javascript';
     invokeScript.setAttribute('data-cfasync', 'false');
-    invokeScript.src = 'https://bauval.org';
+    invokeScript.src = 'https://bauval.org' + '/22/1ac308a91f15080e08e0e50190eb1555';
+
 
     container.appendChild(configScript);
     container.appendChild(invokeScript);
