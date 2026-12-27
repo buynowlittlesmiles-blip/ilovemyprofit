@@ -21,14 +21,14 @@
 - In-project toast system (no library); green "downloading now" toast on PDF download.
 - Payment Reminder: template switcher bar — numbered pills (Template 1–3) plus cycle button; 9 templates (3 tones: Polite/Firm/Urgent), switching tone resets to Template 1.
 - Footer renders exactly ONCE app-wide (a wrapper that mounted a second Footer/NavBar was removed). Top: 3-column desktop grid — logo/tagline, "Tools & Guides", "Company & Legal" — plus "Popular Platform Calculators" link grid. Bottom bar: single horizontal flex row on desktop (stacks mobile): copyright left, centered "Built with ♥" (spaced heart), clickable email right with mail icon.
-- Affiliate "Recommended Business Software" section: 5-card SaaS comparison grid (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-stretch`), uniform card height via `flex flex-col justify-between h-full p-5 rounded-2xl border`, CTAs bottom-aligned. Each card: favicon (Google s2 favicons, 40×40 rounded container with initials fallback) + offer pill badge. Shown on Home (above bottom Adsterra banner) and /guides.
+- Affiliate "Recommended Business Software" section: 4-card SaaS comparison grid (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch`), uniform card height via `flex flex-col justify-between h-full p-5 rounded-2xl border`, CTAs bottom-aligned. Cards: favicon (Google s2 favicons, 40×40 rounded container with initials fallback) + offer pill badge. Shown on Home (above bottom Adsterra banner), all tool/platform routes, and /guides. Zoho Books removed from the section (2025 update).
 - UX pattern: silent success paths — no toast on canceled share sheets; visible backup download link on desktop flows.
 
 ## Decisions, constraints & rationale
 
 - Preserve exactly: existing design/theme colors, Adsterra ad slots, multi-currency selector, PDF export, WhatsApp share, core calculator logic.
 - Client-facing Payment Reminder messages contain zero iLoveMyProfit branding — branding stays only in the PDF.
-- Affiliates in central `affiliates.ts`: Systeme.io and Hostinger live with active emerald sponsored CTAs (`target="_blank" rel="noopener noreferrer sponsored"`); Brevo, GetResponse, Zoho Books pending — render muted disabled "Coming Soon" buttons (cards with empty URLs hidden on calculator tabs, shown in software directory). Pasting a URL activates the card.
+- Affiliates in central `affiliates.ts`: Systeme.io and Hostinger live with active emerald sponsored CTAs (`target="_blank" rel="noopener noreferrer sponsored"`); Brevo and GetResponse pending — render muted disabled "Coming Soon" buttons (cards with empty URLs hidden on calculator tabs, shown in software directory). Pasting a URL activates the card.
 - All 11 SEO routes are client-side (SPA) with `public/_redirects` (`/* /index.html 200`):
   - Tool routes: `/profit-calculator`, `/break-even-calculator`, `/payment-reminder-generator`; `/` defaults to Profit Check.
   - Platform routes (pre-select platform + default fee in Profit Check, dynamic `<title>`/meta description, ~250-word fee guide + 3 FAQs): `/shopify-profit-calculator` (2.9%), `/amazon-fba-profit-calculator` (15%), `/ebay-profit-calculator` (13.25%), `/etsy-profit-calculator` (6.5%), `/tiktok-shop-profit-calculator` (6%), `/upwork-fee-calculator` (10%), `/fiverr-fee-calculator` (20%), `/daraz-profit-calculator` (12%).
@@ -42,8 +42,8 @@
 ## Open questions & assumptions
 
 - Exact PDF branding assets (logo, colors, fonts) not yet captured.
-- Brevo, GetResponse, Zoho Books affiliate URLs pending — paste into `affiliates.ts` when ready.
+- Brevo, GetResponse affiliate URLs pending — paste into `affiliates.ts` when ready (Zoho Books removed entirely).
 - Footer legal/content pages — actual routes not fully verified.
-- Recent URL-sync changes, footer dedup, and Home affiliate section verified via typecheck/build only; runtime click-through (tab switch, platform selection, favicon fallback) not browser-tested yet.
+- Recent URL-sync, footer dedup, and 4-column affiliate grid changes verified via typecheck/build only; runtime click-through (tab switch, platform selection, favicon fallback, 4-col layout) not browser-tested yet.
 - `navigator.share`-with-files edge cases beyond the desktop fallback not documented; feature-detection assumed sufficient.
 - Pre-existing lint errors in RecentCalculations and pdfBrand (untouched files).

@@ -56,17 +56,6 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
     url: '',
     slots: [],
   },
-  {
-    id: 'zoho-books',
-    name: 'Zoho Books',
-    badge: 'Free Plan',
-    headline: 'Free Cloud Accounting & Invoicing',
-    description:
-      'Professional invoices, expense tracking and payment reminders with free cloud accounting software.',
-    cta: 'Learn More',
-    url: '',
-    slots: [],
-  },
 ];
 
 export const ACTIVE_PARTNERS = AFFILIATE_PARTNERS.filter((p) => p.url !== '');

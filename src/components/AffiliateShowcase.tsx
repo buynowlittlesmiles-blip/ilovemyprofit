@@ -8,7 +8,6 @@ const FAVICON_DOMAINS: Record<string, string> = {
   hostinger: 'hostinger.com',
   brevo: 'brevo.com',
   getresponse: 'getresponse.com',
-  'zoho-books': 'zoho.com',
 };
 
 function PartnerFavicon({ id, name }: { id: string; name: string }) {
@@ -95,7 +94,7 @@ export function AffiliateDirectory() {
         Tools we recommend for sellers, freelancers and small businesses. We may earn a commission when you sign up through these links — at no extra cost to you.
       </p>
 
-      <ul className="mt-8 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <ul className="mt-8 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {AFFILIATE_PARTNERS.map((p, i) => (
           <PartnerCard key={p.id} partner={p} index={i} />
         ))}
