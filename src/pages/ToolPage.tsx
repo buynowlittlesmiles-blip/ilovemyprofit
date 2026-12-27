@@ -3,6 +3,7 @@ import { NavBar } from '@/components/NavBar';
 import { Footer } from '@/components/Footer';
 import { CookieBanner } from '@/components/CookieBanner';
 import { AdSlot } from '@/components/AdSlot';
+import { AffiliateDirectory } from '@/components/AffiliateShowcase';
 import { ProfitCalculator } from '@/components/tools/ProfitCalculator';
 import { BreakEvenCalculator } from '@/components/tools/BreakEvenCalculator';
 import { InvoiceReminder } from '@/components/tools/InvoiceReminder';
@@ -37,7 +38,16 @@ export default function ToolPage({ route }: { route: ToolRoute }) {
         <div className="mx-auto mt-8 max-w-7xl px-4">
           <AdSlot id="ad-slot-1" label="Advertisement" />
         </div>
+
+        <div className="mx-auto max-w-7xl px-4 pb-4">
+          <AffiliateDirectory />
+        </div>
       </main>
+
+      <div className="mx-auto max-w-7xl px-4 pb-8">
+        <AdSlot id="ad-slot-2" label="Advertisement" />
+      </div>
+
       <Footer />
       <CookieBanner />
     </>

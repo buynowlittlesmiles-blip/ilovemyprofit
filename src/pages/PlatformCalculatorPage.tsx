@@ -3,6 +3,7 @@ import { NavBar } from '@/components/NavBar';
 import { Footer } from '@/components/Footer';
 import { CookieBanner } from '@/components/CookieBanner';
 import { AdSlot } from '@/components/AdSlot';
+import { AffiliateDirectory } from '@/components/AffiliateShowcase';
 import { Faq } from '@/components/Faq';
 import { ProfitCalculator } from '@/components/tools/ProfitCalculator';
 import { PLATFORM_ROUTES, type PlatformRoute } from '@/lib/seoRoutes';
@@ -45,7 +46,16 @@ export default function PlatformCalculatorPage({ route }: { route: PlatformRoute
             <Faq items={route.faqs} title={`${route.platformName} Fee FAQs`} />
           </div>
         </section>
+
+        <div className="mx-auto max-w-7xl px-4 pb-4">
+          <AffiliateDirectory />
+        </div>
       </main>
+
+      <div className="mx-auto max-w-7xl px-4 pb-8">
+        <AdSlot id="ad-slot-2" label="Advertisement" />
+      </div>
+
       <Footer />
       <CookieBanner />
     </>

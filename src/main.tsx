@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AppProvider } from '@/context/AppContext';
 import { ToastProvider } from '@/components/Toast';
 import { SeoMeta } from '@/components/SeoMeta';
+import { ScrollToTop } from '@/components/ScrollToTop';
 import HomePage from '@/pages/HomePage';
 import ToolPage, { TOOL_ROUTES } from '@/pages/ToolPage';
 import PlatformCalculatorPage, { PLATFORM_ROUTES } from '@/pages/PlatformCalculatorPage';
@@ -21,6 +22,7 @@ createRoot(document.getElementById('root')!).render(
     <AppProvider>
       <BrowserRouter>
         <SeoMeta />
+        <ScrollToTop />
         <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<HomePage />} />
