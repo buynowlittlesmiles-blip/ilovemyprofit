@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Eraser, Download, MessageCircle, Copy, Check, Clock, AlertCircle, RefreshCw } from 'lucide-react';
+import { Sparkles, Eraser, Download, MessageCircle, Copy, Check, Clock, AlertCircle, CalendarClock, RefreshCw } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Card } from '@/components/Card';
 import { NumField, num } from './NumField';
 import { formatMoney, todayISO, formatDate } from '@/lib/format';
 import { generateInvoicePdf, type InvoiceReportData } from '@/lib/pdfInvoice';
-import { TEMPLATES } from '@/lib/reminderTemplates';
+import { TEMPLATES, formatDayTxt, type FeeMode, type Stage } from '@/lib/reminderTemplates';
 import { downloadPdf, sharePdfFile, type PdfDownloadResult } from '@/lib/pdfShare';
 import { useToast } from '@/components/Toast';
 import { PdfDeliveryNotice } from './PdfDeliveryNotice';
@@ -19,6 +19,17 @@ const TONES = [
 ] as const;
 
 type Tone = (typeof TONES)[number]['id'];
+
+/** Calendar-day difference: positive = days left, 0 = due today, negative = days overdue. */
+function diffDaysLocal(dueDate: string): number | null {
+  if (!dueDate) return null;
+  const due = new Date(dueDate + 'T00:00:00').getTime();
+  const now = new Date(todayISO() + 'T00:00:00').getTime();
+  return Math.round((due - now) / 86400000);
+}
+
+const daysLeftText = (n: number) => `${n} ${n === 1 ? 'DAY' : 'DAYS'} LEFT`;
+const daysOverdueText = (n: number) => `${n} ${n === 1 ? 'DAY' : 'DAYS'} OVERDUE`;
 
 export function InvoiceReminder({
   presetLateFee,
@@ -39,6 +50,7 @@ export function InvoiceReminder({
     return d.toISOString().split('T')[0];
   });
   const [lateFeePct, setLateFeePct] = useState(presetLateFee ?? '0');
+  const [feeMode, setFeeMode] = useState<FeeMode>('flat');
   const [tone, setTone] = useState<Tone>('Polite');
   const [templateIdx, setTemplateIdx] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -51,7 +63,8 @@ export function InvoiceReminder({
     const d = new Date();
     d.setDate(d.getDate() - 7);
     setDueDate(d.toISOString().split('T')[0]);
-    setLateFeePct('2');
+    setLateFeePct('5');
+    setFeeMode('flat');
     setTone('Firm');
     setTemplateIdx(0);
   };
@@ -64,6 +77,7 @@ export function InvoiceReminder({
     d.setDate(d.getDate() - 7);
     setDueDate(d.toISOString().split('T')[0]);
     if (presetLateFee) setLateFeePct(presetLateFee);
+    setFeeMode('flat');
     setTone('Polite');
     setTemplateIdx(0);
   }, [presetSample, presetLateFee]);
@@ -74,6 +88,7 @@ export function InvoiceReminder({
     setAmount('');
     setDueDate('');
     setLateFeePct('0');
+    setFeeMode('flat');
     setTone('Polite');
     setTemplateIdx(0);
   };
@@ -81,34 +96,47 @@ export function InvoiceReminder({
   const amt = num(amount);
   const fee = num(lateFeePct);
 
-  const daysOverdue = useMemo(() => {
-    if (!dueDate) return 0;
-    const due = new Date(dueDate + 'T00:00:00').getTime();
-    const now = new Date(todayISO() + 'T00:00:00').getTime();
-    return Math.max(0, Math.floor((now - due) / 86400000));
-  }, [dueDate]);
+  const diff = diffDaysLocal(dueDate);
+  const daysOverdue = diff !== null && diff < 0 ? Math.abs(diff) : 0;
+  const stage: Stage = diff === null ? 'overdue' : diff === 0 ? 'today' : diff >= 1 ? 'upcoming' : 'overdue';
+  const hasDue = diff !== null;
 
-  // A late fee only applies once the due date has actually passed.
-  const appliedFee = daysOverdue >= 1 ? fee : 0;
-  const lateFeeAmount = (amt * appliedFee) / 100;
+  const feeOn = fee > 0 && amt > 0;
+  // Strict zero-fee rule: the fee is charged only once the due date has actually passed.
+  const effectiveFeePct = stage === 'overdue' && hasDue ? (feeMode === 'perday' ? fee * daysOverdue : fee) : 0;
+  const lateFeeAmount = (amt * effectiveFeePct) / 100;
   const totalPayable = amt + lateFeeAmount;
+  const flatStr = formatMoney((amt * fee) / 100, currency.symbol);
+  const dailyStr = formatMoney((amt * fee) / 100, currency.symbol);
 
   const message = useMemo(() => {
     const vars = {
       name: clientName.trim() || 'there',
       amtStr: formatMoney(amt, currency.symbol),
       totalStr: formatMoney(totalPayable, currency.symbol),
-      dueStr: dueDate ? formatDate(dueDate) : 'the agreed due date',
-      days: daysOverdue,
-      fee: appliedFee,
+      dueStr: hasDue ? formatDate(dueDate) : 'the agreed due date',
+      dayTxt: stage === 'upcoming' && diff !== null && diff >= 1 ? formatDayTxt(diff) : stage === 'overdue' ? formatDayTxt(daysOverdue) : '',
+      fee,
+      feeOn: feeOn && stage === 'overdue' ? true : feeOn,
+      feeMode,
+      flatStr,
+      dailyStr,
+      feeAmtStr: formatMoney(lateFeeAmount, currency.symbol),
+      effStr:
+        feeMode === 'perday' && daysOverdue > 0
+          ? `${fee}%/day × ${daysOverdue} ${daysOverdue === 1 ? 'day' : 'days'}`
+          : `${effectiveFeePct}%`,
       senderName: senderName.trim(),
     };
-    const templates = TEMPLATES[tone];
+    const templates = TEMPLATES[tone][stage];
     return templates[templateIdx % templates.length](vars);
-  }, [clientName, amt, totalPayable, dueDate, daysOverdue, appliedFee, tone, templateIdx, currency.symbol, senderName]);
+  }, [
+    clientName, amt, totalPayable, dueDate, hasDue, stage, diff, daysOverdue, fee, feeOn, feeMode,
+    flatStr, dailyStr, lateFeeAmount, effectiveFeePct, tone, templateIdx, currency.symbol, senderName,
+  ]);
 
   const cycleTemplate = () => {
-    setTemplateIdx((i) => (i + 1) % TEMPLATES[tone].length);
+    setTemplateIdx((i) => (i + 1) % TEMPLATES[tone][stage].length);
   };
 
   const selectTemplate = (idx: number) => {
@@ -120,23 +148,35 @@ export function InvoiceReminder({
     setTemplateIdx(0);
   };
 
+  const changeFeeMode = (m: FeeMode) => {
+    setFeeMode(m);
+    setTemplateIdx(0);
+  };
+
+  const buildData = (): InvoiceReportData => ({
+    clientName,
+    senderName: senderName.trim(),
+    amount: amt,
+    dueDate,
+    lateFeePercent: fee,
+    feeMode,
+    tone,
+    status: stage,
+    daysLeft: hasDue && diff !== null && diff >= 1 ? diff : 0,
+    daysOverdue,
+    lateFeeAmount,
+    totalPayable,
+    message,
+  });
+
   const saveAndLog = () => {
-    const data: InvoiceReportData = {
-      clientName,
-      senderName: senderName.trim(),
-      amount: amt,
-      dueDate,
-      lateFeePercent: appliedFee,
-      tone,
-      daysOverdue,
-      lateFeeAmount,
-      totalPayable,
-      message,
-    };
+    const data = buildData();
     addRecent({
       type: 'invoice',
       label: `Reminder — ${clientName || 'Client'}`,
-      subline: `${formatMoney(totalPayable, currency.symbol)} · ${daysOverdue > 0 ? `${daysOverdue}d overdue` : 'not overdue'}`,
+      subline: `${formatMoney(totalPayable, currency.symbol)} · ${
+        stage === 'overdue' ? `${daysOverdue}d overdue` : stage === 'today' ? 'due today' : hasDue ? `due in ${daysLeftText(buildData().daysLeft).toLowerCase()}` : 'no due date'
+      }`,
     });
     return data;
   };
@@ -144,27 +184,22 @@ export function InvoiceReminder({
   const buildDoc = (): jsPDF => {
     saveAndLog();
     const doc = new jsPDF();
-    generateInvoicePdf(doc, {
-      clientName,
-      senderName: senderName.trim(),
-      amount: amt,
-      dueDate,
-      lateFeePercent: appliedFee,
-      tone,
-      daysOverdue,
-      lateFeeAmount,
-      totalPayable,
-      message,
-    }, currency);
+    generateInvoicePdf(doc, buildData(), currency);
     return doc;
   };
 
   const whatsappMessage = [
     `Client Name: ${clientName.trim() || '—'}`,
     `Invoice Amount: ${formatMoney(amt, currency.symbol)}`,
-    `Due Date: ${dueDate ? formatDate(dueDate) : '—'}`,
-    `Days Overdue: ${daysOverdue}`,
-    `Late Fee (${appliedFee}%): ${formatMoney(lateFeeAmount, currency.symbol)}`,
+    `Due Date: ${hasDue ? formatDate(dueDate) : '—'}`,
+    stage === 'overdue'
+      ? `Days Overdue: ${daysOverdue}`
+      : stage === 'today'
+        ? 'Status: Due today'
+        : hasDue
+          ? `Status: ${daysLeftText(buildData().daysLeft)}`
+          : 'Status: —',
+    `Late Fee: ${effectiveFeePct > 0 ? `${formatMoney(lateFeeAmount, currency.symbol)} (${feeMode === 'perday' ? `${fee}%/day` : `${fee}% flat`})` : 'None'}`,
     `Total Payable: ${formatMoney(totalPayable, currency.symbol)}`,
     '',
     message,
@@ -204,6 +239,22 @@ export function InvoiceReminder({
       /* clipboard unavailable */
     }
   };
+
+  const statusBadge = (() => {
+    if (!hasDue) return { label: 'NO DUE DATE', tone: 'muted' as const, icon: CalendarClock };
+    if (stage === 'today') return { label: 'DUE TODAY', tone: 'amber' as const, icon: AlertCircle };
+    if (stage === 'upcoming') return { label: daysLeftText(diff ?? 0), tone: 'accent' as const, icon: CalendarClock };
+    return { label: daysOverdueText(daysOverdue), tone: 'red' as const, icon: Clock };
+  })();
+
+  const badgeStyles: Record<'muted' | 'amber' | 'accent' | 'red', string> = {
+    muted: 'bg-app text-muted border border-line',
+    amber: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
+    accent: 'bg-accent/10 text-accent',
+    red: 'bg-red-500/10 text-red-600 dark:text-red-400',
+  };
+
+  const projectedFee = (amt * fee) / 100;
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -282,13 +333,48 @@ export function InvoiceReminder({
             />
           </div>
 
-          <NumField id="inv-fee" label="Late Fee % (optional)" value={lateFeePct} onChange={setLateFeePct} suffix="%" />
-          {daysOverdue <= 0 && (
-            <p className="flex items-center gap-1.5 rounded-lg bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-400">
-              <Clock size={12} aria-hidden="true" />
-              Not overdue yet — late fee applies once due date passes
-            </p>
-          )}
+          <div className="flex flex-col gap-2 rounded-xl border border-line bg-app/50 p-3">
+            <div className="flex items-center justify-between gap-3">
+              <NumField id="inv-fee" label="Late Fee % (optional)" value={lateFeePct} onChange={setLateFeePct} suffix="%" />
+              <fieldset className="shrink-0">
+                <legend className="sr-only">Late fee type</legend>
+                <div className="flex overflow-hidden rounded-lg border border-line" role="group" aria-label="Late fee type">
+                  {(
+                    [
+                      { id: 'flat', label: 'Flat %' },
+                      { id: 'perday', label: 'Per Day %' },
+                    ] as const
+                  ).map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => changeFeeMode(m.id)}
+                      aria-pressed={feeMode === m.id}
+                      className={`px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                        feeMode === m.id ? 'bg-accent text-white shadow-sm' : 'bg-app text-muted hover:text-accent'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+            {stage !== 'overdue' && feeOn && (
+              <p className="flex items-start gap-1.5 rounded-lg bg-amber-500/10 px-3 py-2 text-xs font-medium leading-relaxed text-amber-700 dark:text-amber-400">
+                <Clock size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+                {stage === 'today'
+                  ? `Last day to pay — ${fee}% (${feeMode === 'perday' ? `${dailyStr}/day` : flatStr}) late fee starts tomorrow`
+                  : `Note: ${fee}% (${feeMode === 'perday' ? `${dailyStr}/day` : flatStr}) late fee applies if unpaid after ${hasDue ? formatDate(dueDate) : 'the due date'}`}
+              </p>
+            )}
+            {stage !== 'overdue' && !feeOn && hasDue && (
+              <p className="flex items-center gap-1.5 rounded-lg bg-app px-3 py-2 text-xs font-medium text-muted">
+                <Clock size={12} className="shrink-0" aria-hidden="true" />
+                Not overdue yet — late fee applies once due date passes
+              </p>
+            )}
+          </div>
 
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-ink">Message Tone</legend>
@@ -319,20 +405,26 @@ export function InvoiceReminder({
         <h2 className="mb-5 text-base font-bold text-ink">Live Preview</h2>
 
         <div className="grid grid-cols-2 gap-4">
-          <div className="rounded-xl bg-app p-4">
+          <div className={`rounded-xl p-4 ${stage === 'overdue' ? 'bg-red-500/10' : stage === 'today' ? 'bg-amber-500/10' : 'bg-app'}`}>
             <div className="mb-1 flex items-center gap-2">
-              <Clock size={15} className="text-amber-500" aria-hidden="true" />
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted">Days Overdue</span>
+              <statusBadge.icon size={15} className={stage === 'overdue' ? 'text-red-500' : stage === 'today' ? 'text-amber-500' : 'text-muted'} aria-hidden="true" />
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted">Status</span>
             </div>
-            <p className="tnum text-2xl font-extrabold text-ink">{daysOverdue}</p>
+            <p className={`tnum text-xl font-extrabold ${stage === 'overdue' ? 'text-red-600 dark:text-red-400' : stage === 'today' ? 'text-amber-700 dark:text-amber-400' : 'text-ink'}`}>
+              {statusBadge.label}
+            </p>
           </div>
           <div className="rounded-xl bg-accent/10 p-4">
             <div className="mb-1 flex items-center gap-2">
               <AlertCircle size={15} className="text-accent" aria-hidden="true" />
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted">Total Payable</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted">{stage === 'overdue' ? 'Total Payable' : 'Amount Due'}</span>
             </div>
             <p className="tnum text-2xl font-extrabold text-accent">{formatMoney(totalPayable, currency.symbol)}</p>
-            {appliedFee > 0 && <p className="mt-1 text-xs text-muted">incl. {formatMoney(lateFeeAmount, currency.symbol)} late fee</p>}
+            {stage === 'overdue' && lateFeeAmount > 0 && (
+              <p className="mt-1 text-xs text-muted">
+                incl. {formatMoney(lateFeeAmount, currency.symbol)} ({feeMode === 'perday' ? `${fee}%/day × ${daysOverdue}` : `${effectiveFeePct}%`}) late fee
+              </p>
+            )}
           </div>
         </div>
 
