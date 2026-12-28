@@ -203,4 +203,3 @@ export default function SemanticCalculatorPage({ route }: { route: SemanticPageR
   );
 }
 
-export type { SemanticPageRoute };

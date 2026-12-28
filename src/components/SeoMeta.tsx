@@ -48,34 +48,47 @@ export function SeoMeta() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const meta = META[pathname] ?? ROUTE_META[pathname] ?? META['/'];
+    const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '') || '/';
+    const meta = META[normalizedPath] ?? ROUTE_META[normalizedPath] ?? META['/'];
+    const pageUrl = `https://ilovemyprofit.com${normalizedPath}`;
+    const imageUrl = 'https://ilovemyprofit.com/og-image.png';
     document.title = meta.title;
 
     const setMeta = (attr: 'name' | 'property', key: string, content: string) => {
-      let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+      const elements = Array.from(document.head.querySelectorAll(`meta[${attr}="${key}"]`));
+      let el = elements[0];
       if (!el) {
         el = document.createElement('meta');
         el.setAttribute(attr, key);
         document.head.appendChild(el);
       }
+      elements.slice(1).forEach((duplicate) => duplicate.remove());
       el.setAttribute('content', content);
     };
 
     setMeta('name', 'description', meta.description);
+    setMeta('property', 'og:site_name', 'iLoveMyProfit');
+    setMeta('property', 'og:type', 'website');
     setMeta('property', 'og:title', meta.title);
     setMeta('property', 'og:description', meta.description);
-    setMeta('property', 'og:url', `https://ilovemyprofit.com${pathname}`);
-    setMeta('property', 'og:type', 'website');
+    setMeta('property', 'og:url', pageUrl);
+    setMeta('property', 'og:image', imageUrl);
+    setMeta('property', 'og:image:width', '1200');
+    setMeta('property', 'og:image:height', '630');
+    setMeta('name', 'twitter:card', 'summary_large_image');
     setMeta('name', 'twitter:title', meta.title);
     setMeta('name', 'twitter:description', meta.description);
+    setMeta('name', 'twitter:image', imageUrl);
 
-    let canonical = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    const canonicalElements = Array.from(document.head.querySelectorAll('link[rel="canonical"]')) as HTMLLinkElement[];
+    let canonical = canonicalElements[0];
     if (!canonical) {
       canonical = document.createElement('link');
       canonical.rel = 'canonical';
       document.head.appendChild(canonical);
     }
-    canonical.href = `https://ilovemyprofit.com${pathname}`;
+    canonicalElements.slice(1).forEach((duplicate) => duplicate.remove());
+    canonical.href = pageUrl;
   }, [pathname]);
 
   return null;

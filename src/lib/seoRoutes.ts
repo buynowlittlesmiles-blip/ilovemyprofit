@@ -1,4 +1,5 @@
 import type { FaqItem } from '@/components/Faq';
+import type { SemanticPageRoute } from '@/pages/SemanticCalculatorPage';
 
 export interface ToolRoute {
   path: string;
