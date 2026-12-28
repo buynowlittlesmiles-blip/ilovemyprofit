@@ -10,6 +10,8 @@ export const PLATFORM_GROUPS: { label: string; platforms: Platform[] }[] = [
     platforms: [
       { name: 'Shopify', fee: 2.9, group: 'Global E-Commerce' },
       { name: 'Amazon FBA', fee: 15, group: 'Global E-Commerce' },
+      { name: 'Etsy Offsite Ads', fee: 21.5, group: 'Global E-Commerce' },
+      { name: 'Amazon FBA All-In', fee: 30, group: 'Global E-Commerce' },
       { name: 'Etsy', fee: 9.5, group: 'Global E-Commerce' },
       { name: 'eBay', fee: 13, group: 'Global E-Commerce' },
       { name: 'TikTok Shop', fee: 8, group: 'Global E-Commerce' },

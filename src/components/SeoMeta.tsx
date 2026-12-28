@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { TOOL_ROUTES, PLATFORM_ROUTES } from '@/lib/seoRoutes';
+import { TOOL_ROUTES, PLATFORM_ROUTES, SEMANTIC_ROUTES } from '@/lib/seoRoutes';
 
 const ROUTE_META: Record<string, { title: string; description: string }> = Object.fromEntries(
-  [...TOOL_ROUTES, ...PLATFORM_ROUTES].map((r) => [r.path, { title: r.title, description: r.description }])
+  [...TOOL_ROUTES, ...PLATFORM_ROUTES, ...SEMANTIC_ROUTES].map((r) => [r.path, { title: r.title, description: r.description }])
 );
 
 const META: Record<string, { title: string; description: string }> = {

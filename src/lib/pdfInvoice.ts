@@ -5,6 +5,7 @@ import { formatMoney, formatDate } from '@/lib/format';
 
 export interface InvoiceReportData {
   clientName: string;
+  senderName: string;
   amount: number;
   dueDate: string;
   lateFeePercent: number;
@@ -25,10 +26,11 @@ export function generateInvoicePdf(doc: jsPDF, data: InvoiceReportData, currency
     y = sectionHeading(d, margin, y, 'Invoice Details');
     const inputRows: PdfTableRow[] = [
       { label: 'Client Name', value: data.clientName || '-' },
+      { label: 'From', value: data.senderName || '-' },
       { label: 'Pending Amount', value: formatMoney(data.amount, s) },
       { label: 'Due Date', value: data.dueDate ? formatDate(data.dueDate) : '-' },
-      { label: 'Late Fee', value: `${data.lateFeePercent}% (${formatMoney(data.lateFeeAmount, s)})` },
-      { label: 'Days Overdue', value: `${data.daysOverdue} days` },
+      { label: 'Late Fee', value: data.lateFeePercent > 0 ? `${data.lateFeePercent}% (${formatMoney(data.lateFeeAmount, s)})` : 'None' },
+      { label: 'Days Overdue', value: data.daysOverdue > 0 ? `${data.daysOverdue} days` : 'Not overdue' },
       { label: 'Total Payable', value: formatMoney(data.totalPayable, s), tone: 'bold' },
     ];
     y = summaryTable(d, margin, y, w, inputRows) + 8;
@@ -36,7 +38,7 @@ export function generateInvoicePdf(doc: jsPDF, data: InvoiceReportData, currency
     y = sectionHeading(d, margin, y, 'Message Preview');
     const boxW = (w - 6) / 2;
     summaryBox(d, margin, y, boxW, 'Tone', data.tone, [30, 41, 59]);
-    summaryBox(d, margin + boxW + 6, y, boxW, 'Days Overdue', `${data.daysOverdue}`, [220, 38, 38]);
+    summaryBox(d, margin + boxW + 6, y, boxW, 'Days Overdue', data.daysOverdue > 0 ? `${data.daysOverdue}` : '0', [220, 38, 38]);
     y += 22;
 
     const msgLines = d.splitTextToSize(data.message, w - 8) as string[];

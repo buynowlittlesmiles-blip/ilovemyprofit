@@ -20,13 +20,25 @@ const TONES = [
 
 type Tone = (typeof TONES)[number]['id'];
 
-export function InvoiceReminder() {
+export function InvoiceReminder({
+  presetLateFee,
+  presetSample,
+}: {
+  presetLateFee?: string;
+  presetSample?: boolean;
+} = {}) {
   const { currency, addRecent } = useApp();
   const { showToast } = useToast();
-  const [clientName, setClientName] = useState('');
-  const [amount, setAmount] = useState('');
-  const [dueDate, setDueDate] = useState('');
-  const [lateFeePct, setLateFeePct] = useState('0');
+  const [clientName, setClientName] = useState(presetSample ? 'Acme Trading Co.' : '');
+  const [senderName, setSenderName] = useState('');
+  const [amount, setAmount] = useState(presetSample ? '45000' : '');
+  const [dueDate, setDueDate] = useState(() => {
+    if (!presetSample) return '';
+    const d = new Date();
+    d.setDate(d.getDate() - 7);
+    return d.toISOString().split('T')[0];
+  });
+  const [lateFeePct, setLateFeePct] = useState(presetLateFee ?? '0');
   const [tone, setTone] = useState<Tone>('Polite');
   const [templateIdx, setTemplateIdx] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -37,15 +49,28 @@ export function InvoiceReminder() {
     setClientName('Acme Trading Co.');
     setAmount('45000');
     const d = new Date();
-    d.setDate(d.getDate() - 18);
+    d.setDate(d.getDate() - 7);
     setDueDate(d.toISOString().split('T')[0]);
     setLateFeePct('2');
     setTone('Firm');
     setTemplateIdx(0);
   };
 
+  useEffect(() => {
+    if (!presetSample) return;
+    setClientName('Acme Trading Co.');
+    setAmount('45000');
+    const d = new Date();
+    d.setDate(d.getDate() - 7);
+    setDueDate(d.toISOString().split('T')[0]);
+    if (presetLateFee) setLateFeePct(presetLateFee);
+    setTone('Polite');
+    setTemplateIdx(0);
+  }, [presetSample, presetLateFee]);
+
   const clearAll = () => {
     setClientName('');
+    setSenderName('');
     setAmount('');
     setDueDate('');
     setLateFeePct('0');
@@ -55,7 +80,9 @@ export function InvoiceReminder() {
 
   const amt = num(amount);
   const fee = num(lateFeePct);
-  const lateFeeAmount = (amt * fee) / 100;
+  // A late fee only applies once the due date has actually passed.
+  const appliedFee = daysOverdue >= 1 ? fee : 0;
+  const lateFeeAmount = (amt * appliedFee) / 100;
   const totalPayable = amt + lateFeeAmount;
 
   const daysOverdue = useMemo(() => {
@@ -72,11 +99,12 @@ export function InvoiceReminder() {
       totalStr: formatMoney(totalPayable, currency.symbol),
       dueStr: dueDate ? formatDate(dueDate) : 'the agreed due date',
       days: daysOverdue,
-      fee,
+      fee: appliedFee,
+      senderName: senderName.trim(),
     };
     const templates = TEMPLATES[tone];
     return templates[templateIdx % templates.length](vars);
-  }, [clientName, amt, totalPayable, dueDate, daysOverdue, fee, tone, templateIdx, currency.symbol]);
+  }, [clientName, amt, totalPayable, dueDate, daysOverdue, appliedFee, tone, templateIdx, currency.symbol, senderName]);
 
   const cycleTemplate = () => {
     setTemplateIdx((i) => (i + 1) % TEMPLATES[tone].length);
@@ -94,9 +122,10 @@ export function InvoiceReminder() {
   const saveAndLog = () => {
     const data: InvoiceReportData = {
       clientName,
+      senderName: senderName.trim(),
       amount: amt,
       dueDate,
-      lateFeePercent: fee,
+      lateFeePercent: appliedFee,
       tone,
       daysOverdue,
       lateFeeAmount,
@@ -106,7 +135,7 @@ export function InvoiceReminder() {
     addRecent({
       type: 'invoice',
       label: `Reminder — ${clientName || 'Client'}`,
-      subline: `${formatMoney(totalPayable, currency.symbol)} · ${daysOverdue}d overdue`,
+      subline: `${formatMoney(totalPayable, currency.symbol)} · ${daysOverdue > 0 ? `${daysOverdue}d overdue` : 'not overdue'}`,
     });
     return data;
   };
@@ -116,9 +145,10 @@ export function InvoiceReminder() {
     const doc = new jsPDF();
     generateInvoicePdf(doc, {
       clientName,
+      senderName: senderName.trim(),
       amount: amt,
       dueDate,
-      lateFeePercent: fee,
+      lateFeePercent: appliedFee,
       tone,
       daysOverdue,
       lateFeeAmount,
@@ -133,7 +163,7 @@ export function InvoiceReminder() {
     `Invoice Amount: ${formatMoney(amt, currency.symbol)}`,
     `Due Date: ${dueDate ? formatDate(dueDate) : '—'}`,
     `Days Overdue: ${daysOverdue}`,
-    `Late Fee (${fee}%): ${formatMoney(lateFeeAmount, currency.symbol)}`,
+    `Late Fee (${appliedFee}%): ${formatMoney(lateFeeAmount, currency.symbol)}`,
     `Total Payable: ${formatMoney(totalPayable, currency.symbol)}`,
     '',
     message,
@@ -215,6 +245,20 @@ export function InvoiceReminder() {
             />
           </div>
 
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="inv-sender" className="text-sm font-medium text-ink">
+              Your Name / Business Name <span className="text-xs font-normal text-muted">(optional)</span>
+            </label>
+            <input
+              id="inv-sender"
+              type="text"
+              value={senderName}
+              onChange={(e) => setSenderName(e.target.value)}
+              placeholder="e.g. Mohsin Traders"
+              className="rounded-xl border border-line bg-app px-3.5 py-2.5 text-sm font-semibold text-ink outline-none transition-colors duration-200 placeholder:font-normal placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20"
+            />
+          </div>
+
           <NumField
             id="inv-amount"
             label="Pending Amount"
@@ -238,6 +282,12 @@ export function InvoiceReminder() {
           </div>
 
           <NumField id="inv-fee" label="Late Fee % (optional)" value={lateFeePct} onChange={setLateFeePct} suffix="%" />
+          {daysOverdue <= 0 && (
+            <p className="flex items-center gap-1.5 rounded-lg bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-400">
+              <Clock size={12} aria-hidden="true" />
+              Not overdue yet — late fee applies once due date passes
+            </p>
+          )}
 
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-ink">Message Tone</legend>
@@ -281,7 +331,7 @@ export function InvoiceReminder() {
               <span className="text-xs font-semibold uppercase tracking-wide text-muted">Total Payable</span>
             </div>
             <p className="tnum text-2xl font-extrabold text-accent">{formatMoney(totalPayable, currency.symbol)}</p>
-            {fee > 0 && <p className="mt-1 text-xs text-muted">incl. {formatMoney(lateFeeAmount, currency.symbol)} late fee</p>}
+            {appliedFee > 0 && <p className="mt-1 text-xs text-muted">incl. {formatMoney(lateFeeAmount, currency.symbol)} late fee</p>}
           </div>
         </div>
 

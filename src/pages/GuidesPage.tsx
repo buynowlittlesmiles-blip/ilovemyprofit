@@ -4,7 +4,7 @@ import { NavBar } from '@/components/NavBar';
 import { Footer } from '@/components/Footer';
 import { PageHeader } from '@/components/PageHeader';
 import { AffiliateDirectory } from '@/components/AffiliateShowcase';
-import { TOOL_ROUTES, PLATFORM_ROUTES } from '@/lib/seoRoutes';
+import { TOOL_ROUTES, PLATFORM_ROUTES, SEMANTIC_ROUTES } from '@/lib/seoRoutes';
 
 const GUIDES = [
   {
@@ -182,6 +182,17 @@ export default function GuidesPage() {
                     className="card-lift flex items-center justify-between rounded-xl border border-line bg-app px-4 py-3 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
                   >
                     {p.platformName} Profit Calculator ({p.fee}%)
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+              {SEMANTIC_ROUTES.map((s) => (
+                <li key={s.path}>
+                  <Link
+                    to={s.path}
+                    className="card-lift flex items-center justify-between rounded-xl border border-line bg-app px-4 py-3 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+                  >
+                    {s.h1.split(' (')[0]}
                     <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                 </li>

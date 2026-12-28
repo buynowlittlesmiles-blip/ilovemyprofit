@@ -8,6 +8,8 @@ import { ScrollToTop } from '@/components/ScrollToTop';
 import HomePage from '@/pages/HomePage';
 import ToolPage, { TOOL_ROUTES } from '@/pages/ToolPage';
 import PlatformCalculatorPage, { PLATFORM_ROUTES } from '@/pages/PlatformCalculatorPage';
+import SemanticCalculatorPage, { type SemanticPageRoute } from '@/pages/SemanticCalculatorPage';
+import { SEMANTIC_ROUTES } from '@/lib/seoRoutes';
 import GuidesPage from '@/pages/GuidesPage';
 import AboutPage from '@/pages/AboutPage';
 import ContactPage from '@/pages/ContactPage';
@@ -38,6 +40,13 @@ createRoot(document.getElementById('root')!).render(
                 key={route.path}
                 path={route.path}
                 element={<PlatformCalculatorPage route={route} />}
+              />
+            ))}
+            {SEMANTIC_ROUTES.map((route: SemanticPageRoute) => (
+              <Route
+                key={route.path}
+                path={route.path}
+                element={<SemanticCalculatorPage route={route} />}
               />
             ))}
             <Route path="/guides" element={<GuidesPage />} />

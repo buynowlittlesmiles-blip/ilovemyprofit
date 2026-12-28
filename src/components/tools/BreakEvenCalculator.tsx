@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, Eraser, Download, MessageCircle, Target, CalendarDays, Wallet } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
@@ -13,12 +13,20 @@ import { useToast } from '@/components/Toast';
 import { PdfDeliveryNotice } from './PdfDeliveryNotice';
 import { jsPDF } from 'jspdf';
 
-export function BreakEvenCalculator() {
+export function BreakEvenCalculator({
+  presetFixed,
+  presetPrice,
+  presetCost,
+}: {
+  presetFixed?: string;
+  presetPrice?: string;
+  presetCost?: string;
+} = {}) {
   const { currency, addRecent } = useApp();
   const { showToast } = useToast();
-  const [fixed, setFixed] = useState('');
-  const [price, setPrice] = useState('');
-  const [cost, setCost] = useState('');
+  const [fixed, setFixed] = useState(presetFixed ?? '');
+  const [price, setPrice] = useState(presetPrice ?? '');
+  const [cost, setCost] = useState(presetCost ?? '');
   const [notice, setNotice] = useState<string | null>(null);
   const [download, setDownload] = useState<PdfDownloadResult | null>(null);
 
@@ -27,6 +35,12 @@ export function BreakEvenCalculator() {
     setPrice('1500');
     setCost('900');
   };
+
+  useEffect(() => {
+    if (presetFixed != null) setFixed(presetFixed);
+    if (presetPrice != null) setPrice(presetPrice);
+    if (presetCost != null) setCost(presetCost);
+  }, [presetFixed, presetPrice, presetCost]);
 
   const clearAll = () => {
     setFixed('');
