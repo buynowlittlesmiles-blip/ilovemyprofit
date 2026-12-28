@@ -9,7 +9,14 @@ import { AffiliateDirectory } from '@/components/AffiliateShowcase';
 import { ProfitCalculator } from '@/components/tools/ProfitCalculator';
 import { BreakEvenCalculator } from '@/components/tools/BreakEvenCalculator';
 import { InvoiceReminder } from '@/components/tools/InvoiceReminder';
-import type { FaqItem } from '@/components/Faq';
+import { Faq, type FaqItem } from '@/components/Faq';
+
+export interface WorkedExample {
+  title: string;
+  paragraphs: string[];
+  calculation: string;
+  takeaway: string;
+}
 
 export interface SemanticPageRoute {
   path: string;
@@ -29,6 +36,7 @@ export interface SemanticPageRoute {
   presetSample?: boolean;
   intro: string;
   sections: Array<{ h2: string; paragraphs: string[] }>;
+  workedExample: WorkedExample;
   tableCaption: string;
   tableHead: string[];
   tableRows: string[][];
@@ -175,17 +183,28 @@ export default function SemanticCalculatorPage({ route }: { route: SemanticPageR
             </div>
           </section>
 
-          <section className="mt-10">
-            <h2 className="text-xl font-bold text-ink sm:text-2xl">Frequently Asked Questions</h2>
-            <div className="mt-4 flex flex-col gap-4">
-              {route.faqs.map((f) => (
-                <div key={f.q} className="rounded-2xl border border-line bg-card p-5 shadow-soft">
-                  <h3 className="text-sm font-bold text-ink">{f.q}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{f.a}</p>
-                </div>
+          <section aria-labelledby="worked-example-heading" className="mt-10">
+            <h2 id="worked-example-heading" className="text-xl font-bold text-ink sm:text-2xl">Real-World Worked Example</h2>
+            <div className="mt-4 rounded-2xl border border-accent/30 bg-accent/10 p-5 shadow-soft sm:p-6">
+              <h3 className="text-base font-bold text-ink sm:text-lg">{route.workedExample.title}</h3>
+              {route.workedExample.paragraphs.map((paragraph) => (
+                <p key={paragraph} className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{paragraph}</p>
               ))}
+              <p className="mt-4 text-sm leading-relaxed text-ink sm:text-base">
+                <strong>Calculation:</strong> {route.workedExample.calculation}
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-ink sm:text-base">
+                <strong>What this tells you:</strong> {route.workedExample.takeaway}
+              </p>
             </div>
           </section>
+
+          <Faq
+            items={route.faqs}
+            className="mt-12 pt-2"
+            headingClassName="text-left mb-5"
+            listClassName="mt-0"
+          />
         </article>
 
         <div className="mx-auto max-w-7xl px-4 pb-4">

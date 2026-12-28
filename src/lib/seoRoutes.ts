@@ -270,29 +270,40 @@ export const SEMANTIC_ROUTES: SemanticPageRoute[] = [
       'Free Etsy Offsite Ads profit calculator for 2027. Etsy takes 6.5% transaction plus 15% Offsite Ads — see your true margin per sale and price your handmade or print-on-demand products profitably.',
     h1: 'Etsy Offsite Ads Profit Calculator (2027 Fee & Margin Tool)',
     intro:
-      'When a buyer arrives through an Etsy Offsite Ad, the platform takes its standard 6.5% transaction fee and adds a 15% advertising fee — 21.5% of the sale before you have counted materials, shipping or your own labour. For shops above $10,000 in annual sales, Offsite Ads participation is mandatory, so the 21.5% rate is not optional: it is a cost of doing business on Etsy at scale. This calculator pre-loads that combined rate so you can check what each advertised sale actually puts in your pocket, and price so that the worst case — every sale arriving via an ad — still clears your margin floor.',
+      'An Etsy sale can look healthy until the fees are stacked against the item in front of you. Every order carries the 6.5% transaction fee, payment processing and usually a listing fee. If Etsy brought the buyer through an Offsite Ad, add another 15%. This guide and calculator use the expensive version of that sale so you can price for the order that puts the most pressure on your margin.',
     sections: [
       {
-        h2: 'Standard Etsy vs. Offsite Ads: know which sale you are counting',
+        h2: 'The fee stack behind an Offsite Ads order',
         paragraphs: [
-          'A sale from Etsy search costs 6.5% plus listing and payment fees — often 10–12% all-in. The same product sold through an Offsite Ad costs 21.5% before those extras. Sellers who blend both traffic sources in one average number systematically under-price the ad-driven half of their orders. Run them separately: your organic margin is your pricing floor, and your Offsite Ads margin tells you whether advertising is building your business or just Etsy\'s.',
+          'The 6.5% transaction fee is charged on the sale price, while Etsy Payments adds a country-specific percentage and fixed processing charge. The $0.20 listing fee is small on one order but worth including when you are comparing low-priced products. Offsite Ads is the big swing: a qualifying sale adds 15% of the order value before materials, postage or your own labour are paid.',
+          'That 15% is not optional for shops that cross Etsy\'s annual sales threshold. Smaller shops may be able to opt out, but should still model it before scaling because a product promoted by Etsy can suddenly have a different margin from the same product sold through search. Keep organic and ad-attributed sales separate in your spreadsheet instead of hiding both inside one optimistic average.',
         ],
       },
       {
-        h2: 'Print-on-demand margin tips for 2027',
+        h2: 'Price from the expensive sale, not the average sale',
         paragraphs: [
-          'Print-on-demand margins are thin because the supplier takes the biggest slice. Add the 21.5% on top and a $25 shirt can leave you under $4. The fixes that work: raise retail prices to a premium niche position, bundle products to lift order value so the percentage fees matter less, and check every new design here before listing — if the margin only survives at full price with zero discounts, it is too thin for a promo-driven marketplace.',
+          'Start with the price you need after materials, postage and labour, then work backwards. If the product only works without Offsite Ads, it is not ready for a promotion-heavy channel. Bundles help because one fixed processing charge is spread across a larger order, while a premium price gives the 15% ad fee somewhere to land without taking your whole profit.',
+          'For handmade and print-on-demand products, write down the time spent making, packing and handling customer messages. Etsy does not charge a separate labour fee, but your business still pays it. A margin that looks fine before your time is counted can be a very expensive hobby after it is counted.',
         ],
       },
     ],
+    workedExample: {
+      title: 'A $35 handmade item with and without Offsite Ads',
+      paragraphs: [
+        'Imagine a $35 handmade item with $11 in materials and $4 shipping. For a simple comparison, allow $0.20 for the listing, about $2.28 for Etsy\'s 6.5% transaction fee, and $1.30 for payment processing (3% plus a $0.25 fixed charge).',
+        'Without Offsite Ads, the order leaves about $16.22 before your labour. If the buyer came through an Offsite Ad, another $5.25 is deducted and the same order leaves about $10.97. The ad-attributed sale is profitable, but it is $5.25 less profitable than the organic sale.',
+      ],
+      calculation: '$35 − $11 − $4 − $0.20 − $2.28 − $1.30 = $16.22 without Offsite Ads; subtract another $5.25 for the 15% ad fee to get about $10.97.',
+      takeaway: 'If your shop must absorb Offsite Ads, this is the margin floor to use when setting the price. The difference is not a rounding error; it is the cost of the customer acquisition Etsy supplied.',
+    },
     tableCaption: '2027 Etsy fee comparison: Standard listing vs Offsite Ads order',
     tableHead: ['Fee line', 'Standard Etsy order', 'Offsite Ads order'],
     tableRows: [
       ['Transaction fee', '6.5%', '6.5%'],
-      ['Offsite Ads fee', '—', '15%'],
+      ['Offsite Ads fee', '0%', '15%'],
       ['Listing fee', '$0.20 per listing', '$0.20 per listing'],
       ['Payment processing', '~3% + fixed fee', '~3% + fixed fee'],
-      ['Effective rate on a $25 sale', '~10–12%', '~25–27%'],
+      ['Percentage fees before fixed charges', '~9.5%', '~24.5%'],
     ],
     faqs: [
       {
@@ -319,28 +330,39 @@ export const SEMANTIC_ROUTES: SemanticPageRoute[] = [
       'Free Upwork hourly rate calculator for 2027. Upwork takes a 10% freelancer fee — enter your rate and costs to see your real take-home pay per hour and reverse-price any target net income.',
     h1: 'Upwork Hourly Rate & Net Take-Home Pay Calculator (2027)',
     intro:
-      'Upwork\'s 10% freelancer fee comes off the top of every contract, and it is rarely the only deduction: Connects for proposals, currency conversion, and withdrawal fees all trim your effective hourly rate further. The freelancers who earn well on Upwork price backwards — they start from the take-home they need, add the platform cut, and quote the resulting rate. This calculator is pre-loaded with Upwork\'s 10% so you can check what any posted rate actually pays per hour, and work out the gross rate a target income requires.',
+      'The hourly rate a client sees on Upwork is not the rate you take home. Upwork removes 10% from the contract, and Connects, currency conversion and withdrawals can take another slice. A reliable quote starts with the amount you want in your pocket, then works backwards so the platform fee is a cost you planned for rather than a surprise on payout day.',
     sections: [
       {
-        h2: 'Reverse-pricing: from target net pay to the rate you must quote',
+        h2: 'Reverse-price your rate from the take-home you need',
         paragraphs: [
-          'To net 1,000 after Upwork\'s 10%, you must bill about 1,111 — divide your target by 0.9. Then add the rest of the stack: a monthly Connects budget spread over your won contracts, 1–3% for currency conversion, and any fixed withdrawal fee, which hits small withdrawals hardest. Spread across a 20-hour week, these extras can quietly remove another 3–5% of your effective rate. Quote the sum, not the wish.',
+          'For the 10% service fee alone, divide your target net rate by 0.90. Want to keep $45 per hour? $45 ÷ 0.90 = $50 per hour on the proposal. That is the minimum quote before you account for proposal costs, unpaid admin, conversion spreads or a withdrawal charge.',
+          'If those extras average $2 per working hour, add them to the net target before dividing: ($45 + $2) ÷ 0.90 = $52.22. This is not overcharging; it is the difference between a rate that looks competitive and a rate that actually pays your bills.',
         ],
       },
       {
-        h2: 'Fixed-price vs hourly on Upwork in 2027',
+        h2: 'Make the rate survive real project work',
         paragraphs: [
-          'Both contract types carry the same 10% fee, but fixed-price projects carry scope risk: every unpaid revision lowers your effective hourly rate below what you calculated. Protect the rate you set here with milestone payments, a written revision limit, and change orders for anything beyond it.',
+          'Hourly contracts make the calculation visible, but fixed-price work can hide it. A project quoted at 20 hours becomes a $25 hourly job if it takes 40 hours. Set a revision limit, define what counts as a change, and price meetings and project management into the hours you expect to spend.',
+          'Review your effective rate monthly. Spread Connects, software, tax set-asides and withdrawal costs over paid hours, not calendar hours. If the result is below your floor, increase the quote or reduce the work that is included rather than hoping volume will repair the gap.',
         ],
       },
     ],
+    workedExample: {
+      title: 'Quoting for a $45 per hour net take-home rate',
+      paragraphs: [
+        'You want to keep $45 for every hour of client work after Upwork\'s 10% service fee. The first calculation is $45 ÷ 0.90, so your proposal rate needs to be $50 per hour. Upwork keeps $5 and you receive $45.',
+        'Now assume Connects, conversion and withdrawal costs average $2 for each paid hour. Your real target is $47 before the platform fee: $47 ÷ 0.90 = $52.22. At that quote, the 10% fee leaves $47, and the extra $2 brings your practical take-home back to $45.',
+      ],
+      calculation: '$45 ÷ 0.90 = $50/hr before extra costs; ($45 + $2) ÷ 0.90 = $52.22/hr when the extra costs average $2/hr.',
+      takeaway: 'Use $50 as the clean platform-only floor and the higher figure when your account history shows recurring costs. Your public rate should be based on the second number if $45 is a genuine minimum.',
+    },
     tableCaption: '2027 Upwork reverse-pricing table: gross rate needed for target net pay',
-    tableHead: ['Target net per week', 'Gross to bill (÷0.9)', 'Plus ~5% extra costs', 'Rate to quote (40 hrs)'],
+    tableHead: ['Target net per hour', 'Gross after 10% fee', 'With $2/hr extra costs', 'Practical quote'],
     tableRows: [
-      ['$400', '$444', '~$467', '~$11.70/hr'],
-      ['$800', '$889', '~$936', '~$23.40/hr'],
-      ['$1,200', '$1,333', '~$1,400', '~$35.00/hr'],
-      ['$2,000', '$2,222', '~$2,333', '~$58.30/hr'],
+      ['$35', '$38.89', '$41.11', '$41.11/hr'],
+      ['$45', '$50.00', '$52.22', '$52.22/hr'],
+      ['$60', '$66.67', '$68.89', '$68.89/hr'],
+      ['$80', '$88.89', '$91.11', '$91.11/hr'],
     ],
     faqs: [
       {
@@ -367,29 +389,40 @@ export const SEMANTIC_ROUTES: SemanticPageRoute[] = [
       'Free Amazon FBA ROI calculator for 2027. With referral, fulfilment and PPC costs combined near 30% of sales, see your real per-unit ROI and net margin before you reorder inventory.',
     h1: 'Amazon FBA ROI & Net Profit Margin Calculator (2027)',
     intro:
-      'Experienced FBA sellers rarely model Amazon at the headline 15% referral rate alone. Add fulfilment fees per unit, monthly and long-term storage, and the PPC spend needed to stay visible, and the all-in cost of an Amazon sale commonly lands near 30% of revenue. That is the number this calculator pre-loads, because ROI decisions — reorder or not, launch or kill — must be made against the full cost stack, not the referral line. Enter your product cost and ad spend and the live result shows the per-unit profit and ROI your inventory is really producing.',
+      'Amazon\'s 15% referral fee is the line everyone remembers and the line that makes many FBA products look better than they are. Fulfilment is charged per unit, storage changes with season and inventory age, and PPC is often the price of staying visible. This calculator uses an all-in starting point so you can judge a reorder on the cash left per unit, not on the referral percentage alone.',
     sections: [
       {
-        h2: '2027 FBA fee & PPC ACOS breakdown',
+        h2: 'Why the 15% referral fee is only the starting line',
         paragraphs: [
-          'Referral fees sit near 15% in most categories. Fulfilment fees are charged per unit by size and weight tier, storage is billed monthly and climbs sharply in Q4, and advertising — measured as ACOS, advertising cost of sale — typically runs 15–30% of ad-driven revenue for competitive keywords. A product profitable at 15% can lose money at 30% all-in, which is why every reorder decision should wait for this calculation.',
+          'Amazon usually calculates the referral fee as a percentage of the sale price, with the exact rate depending on category. FBA fulfilment then takes a fixed amount based on the item\'s size and weight. Storage, returns and removal orders may not appear on every unit\'s settlement statement, but they still belong in your product-level reserve.',
+          'PPC adds a second percentage to ad-attributed sales. ACOS is ad spend divided by ad revenue: a 20% ACOS means $20 of every $100 in ad sales went to advertising. Put the PPC cost beside the referral and fulfilment costs when you decide whether a product deserves another purchase order.',
         ],
       },
       {
-        h2: 'Healthy ROI benchmarks for FBA sellers',
+        h2: 'Use ROI as a reorder gate, not a vanity metric',
         paragraphs: [
-          'Most established sellers target a minimum 25–30% ROI on landed cost per unit — if capital doubles, inventory should more than double in value after all fees. Below ~20% ROI, one returns spike, storage surcharge or ACOS creep erases the quarter. Use the margin shown here as your reorder gate: reprice, bundle, or cut ad spend until the number clears your floor before committing cash to new stock.',
+          'Revenue and margin tell you how the listing performed; ROI tells you what your inventory cash produced. Divide per-unit profit by landed cost to see whether the capital tied up in stock is earning enough to justify the next order. A product with a strong margin but slow sell-through can still leave cash trapped on a shelf.',
+          'Run the number again after a price change, a PPC bid change or an Amazon fee update. If the product only clears your target when ads are paused, it may be a good organic item but a poor scale item.',
         ],
       },
     ],
+    workedExample: {
+      title: 'A $29.99 product with $7.50 landed COGS and $4.00 ad spend',
+      paragraphs: [
+        'Suppose one unit sells for $29.99. Landed COGS is $7.50 and PPC costs $4.00 per unit. Assume the item is small enough for a $5.25 FBA fulfilment charge and set aside no extra storage reserve for this simple example.',
+        'The 15% referral fee is about $4.50. After all four lines, the unit leaves about $8.74. That is a 29.1% margin on the sale and roughly 116.6% ROI on the $7.50 landed cost, before storage, returns and tax.',
+      ],
+      calculation: '$29.99 − $7.50 landed COGS − $4.00 PPC − $4.50 referral − $5.25 FBA fulfilment = about $8.74 profit per unit.',
+      takeaway: 'The referral fee alone would have left the product looking far stronger. Keep a reserve for storage and returns before approving a reorder, and compare the final ROI with the return you need from tied-up inventory.',
+    },
     tableCaption: '2027 Amazon FBA fee & PPC cost stack on a typical sale',
-    tableHead: ['Cost line', 'Typical 2027 range', 'On a $30 sale'],
+    tableHead: ['Cost line', 'Typical basis', 'Example on $29.99'],
     tableRows: [
-      ['Referral fee', '~15%', '$4.50'],
-      ['FBA fulfilment fee', '$3.50–$6.00 per unit', '~$4.50'],
-      ['Monthly storage', 'Small, Q4 spike', '~$0.30'],
-      ['PPC (ACOS on ad sales)', '15–30% of ad revenue', '~$2.50 avg'],
-      ['All-in effective cost', '~28–33%', '~$11.80'],
+      ['Referral fee', 'About 15% of sale', '$4.50'],
+      ['FBA fulfilment', 'Size and weight based', '$5.25 assumed'],
+      ['PPC (ACOS)', 'Ad spend per ad sale', '$4.00'],
+      ['Landed COGS', 'Supplier, freight and prep', '$7.50'],
+      ['Profit before storage and returns', 'Sale minus listed costs', '$8.74'],
     ],
     faqs: [
       {
@@ -417,27 +450,38 @@ export const SEMANTIC_ROUTES: SemanticPageRoute[] = [
       'Free break-even ROAS calculator for Shopify and DTC stores in 2027. Enter fixed costs, order value and cost per order to see the orders per day you need — and the ROAS floor your ads must beat.',
     h1: 'E-Commerce Break-Even ROAS & Monthly Order Goal Calculator (2027)',
     intro:
-      'For a Shopify or DTC store, break-even is two numbers that move together: the orders per month you need to cover fixed overhead, and the return on ad spend (ROAS) below which paid traffic loses money. This calculator opens pre-loaded with a realistic e-commerce cost structure — fixed overhead, average order value, and per-order fulfilment cost — so you can see your daily order target immediately, then read the ROAS formula section below to find the ad-performance floor every campaign must clear.',
+      'A Shopify or DTC store breaks even when the contribution from each order has paid for the month\'s fixed overhead. That is different from revenue break-even: a $60 order can still lose money if product, shipping, payment processing and advertising consume most of it. Use this page to connect your contribution margin, monthly order target and break-even ROAS in one view.',
     sections: [
       {
-        h2: 'The break-even ROAS formula for Shopify & DTC stores',
+        h2: 'Contribution margin is the number that pays the bills',
         paragraphs: [
-          'Break-even ROAS = selling price ÷ gross profit per order. If your average order is 1,800 with 1,000 of product, packaging and delivery cost, gross profit is 800 and break-even ROAS is 2.25 — every advertising dollar must return at least 2.25 in revenue before it contributes to fixed costs. Campaigns above that floor are building the business; campaigns below it are subsidised by your other sales.',
+          'Contribution margin per order is selling price minus the costs that rise with each order. Include COGS, packing, shipping, payment processing and any per-order advertising cost you want the campaign to carry. The remaining dollars are what pay rent, software, salaries and other fixed overhead.',
+          'Break-even orders are monthly fixed costs divided by contribution margin. That is the useful daily target: it tells the team how many completed orders are needed before the store is funding profit rather than just moving money through the checkout.',
         ],
       },
       {
-        h2: 'From break-even to monthly order goals',
+        h2: 'Set a ROAS floor before you scale ads',
         paragraphs: [
-          'Once paid traffic clears break-even ROAS, your fixed costs are covered by the contribution margin of the orders it brings. Divide your monthly fixed costs by profit per order to get the break-even order count, then divide by 30 for the daily target shown above. Profit begins exactly where that daily number ends — every order beyond it is margin you can reinvest or take.',
+          'When contribution before advertising is $38 on a $60 order, break-even ROAS is $60 ÷ $38 = 1.58. A campaign returning 1.58 is not automatically a winner; it is only covering the variable cost of the order. Your actual target should sit above that floor to leave room for refunds, discounts and fixed costs.',
+          'Recalculate after shipping rates, COGS or average order value changes. The ROAS number is not a permanent benchmark for the store; it moves whenever the contribution margin moves.',
         ],
       },
     ],
-    tableCaption: '2027 break-even order volume & ROAS reference for DTC stores',
-    tableHead: ['Avg order value', 'Cost per order', 'Profit/order', 'Break-even ROAS'],
+    workedExample: {
+      title: 'A $60 average order with $22 variable cost and $1,500 monthly overhead',
+      paragraphs: [
+        'Assume the average order value is $60 and COGS plus shipping is $22. The contribution margin is $38 before advertising. With $1,500 in monthly fixed costs, the store needs 1,500 ÷ 38 = 39.47, so the practical target is 40 orders per month.',
+        'Forty orders is about 1.33 orders per day. The contribution-based break-even ROAS is $60 ÷ $38 = 1.58, before payment fees or ad spend are added. If payment processing or an agency fee is not already inside the $22, add it before trusting the result.',
+      ],
+      calculation: '$60 − $22 = $38 contribution per order; $1,500 ÷ $38 = 39.47, rounded up to 40 orders per month; $60 ÷ $38 = 1.58 break-even ROAS.',
+      takeaway: 'The store does not need a vague revenue goal; it needs roughly 40 profitable orders to cover the month. Every cost left outside the $22 raises the order target and the ROAS floor.',
+    },
+    tableCaption: '2027 break-even order volume and ROAS reference for DTC stores',
+    tableHead: ['Avg order value', 'Variable cost', 'Contribution/order', 'Break-even ROAS'],
     tableRows: [
-      ['$25', '$15', '$10', '2.50'],
-      ['$50', '$30', '$20', '2.50'],
-      ['$75', '$45', '$30', '2.50'],
+      ['$40', '$18', '$22', '1.82'],
+      ['$60', '$22', '$38', '1.58'],
+      ['$80', '$35', '$45', '1.78'],
       ['$100', '$55', '$45', '2.22'],
     ],
     faqs: [
@@ -465,27 +509,38 @@ export const SEMANTIC_ROUTES: SemanticPageRoute[] = [
       'Free invoice late fee calculator for 2027. See exactly what a 1.5% monthly or 5% flat late fee adds to an overdue invoice, then generate a polite, firm or urgent payment reminder instantly.',
     h1: 'Free Invoice Late Fee Calculator & Overdue Payment Reminder (2027)',
     intro:
-      'A late fee only works when it is calculated, documented and communicated calmly. This tool opens pre-loaded with an overdue sample invoice and a 5% flat late fee so you can immediately see how the fee changes the total payable, watch the days-overdue counter, and read a payment reminder written in the tone you choose. Adjust the numbers to your own invoice and copy the message or download a formal PDF notice — the fee is only added once the due date has actually passed, so a not-yet-due invoice always shows zero.',
+      'Late invoices create a cash-flow problem before they become a relationship problem. The safest approach is to use the fee written into your terms, show the calculation plainly and escalate the message in stages. This tool opens with a sample overdue invoice so you can compare the total, choose a tone and send a reminder without doing the arithmetic from scratch.',
     sections: [
       {
-        h2: 'Standard freelance late-fee percentages: 1.5% monthly vs 5% flat',
+        h2: 'Choose a fee you can explain and defend',
         paragraphs: [
-          'The most common structure is 1.5% per month on the overdue balance — about 18% annualised, defensible in most jurisdictions because it mirrors standard commercial interest. Flat fees are simpler: 5% of the invoice after 30 days, applied once. Monthly compounding recovers more on long overdue accounts; a flat 5% is easier to explain and less likely to sour a relationship. Whichever you choose, it must appear in your invoice terms before the invoice is issued — retrospective late fees are rarely enforceable.',
+          'A flat percentage is charged once: 5% on a $1,200 invoice adds $60. A per-day percentage keeps growing with every day overdue: 1% per day adds $12 each day on that same invoice. Both can be written clearly, but a daily rate can become extreme very quickly and may be restricted by local law or contract rules.',
+          'Put the rate, start date and calculation method in your quote or invoice before the work begins. Do not surprise a client with a new fee after the due date. Check the rules that apply to your business, especially for consumer work or cross-border clients, before applying any charge.',
         ],
       },
       {
-        h2: 'The 3-stage follow-up timeline that gets invoices paid',
+        h2: 'Escalate the message, not the emotion',
         paragraphs: [
-          'Stage one, days 1–7 overdue: a polite nudge that assumes an oversight. Stage two, days 8–15: a firm reminder naming the amount, the due date, and a specific deadline, with the late fee stated. Stage three, day 30+: a final urgent notice with a 48-hour deadline and the named next step — collections or service pause. Escalating on schedule, in writing, settles the large majority of overdue invoices without ever reaching stage three.',
+          'Days 1–7 call for a polite nudge: name the invoice, amount and due date, then ask whether anything is needed to release payment. Around days 8–15, be firm and give a specific deadline. After 30 days, send a final notice that states the total, the 48-hour deadline and the next contractual step.',
+          'Keep every reminder factual and save a copy. A calm sequence gives a good client a simple way to fix an oversight while creating a clear record if you need to pause work or use a collection process later.',
         ],
       },
     ],
+    workedExample: {
+      title: 'A $1,200 invoice that is seven days overdue',
+      paragraphs: [
+        'With a 5% flat fee, the late charge is $60 and the new amount due is $1,260. With a 1% per-day fee applied for seven days, the charge is $84 and the total is $1,284. The difference is only $24 at day seven, but the daily method keeps adding $12 every day.',
+        'That daily rate works out to 365% over a full year before compounding, so it may be unreasonable or unlawful depending on the agreement and jurisdiction. Use the example to show the client exactly how you arrived at the total, not to turn a small delay into a confrontation.',
+      ],
+      calculation: 'Flat: $1,200 × 5% = $60, so $1,200 + $60 = $1,260. Daily: $1,200 × 1% × 7 = $84, so $1,200 + $84 = $1,284.',
+      takeaway: 'A flat fee is predictable and easier to communicate; a daily fee needs a tighter legal and contractual check. Whichever method your terms allow, show the original balance, rate, days and new total in the firm reminder.',
+    },
     tableCaption: '2027 late-fee follow-up timeline for overdue freelance invoices',
     tableHead: ['Stage', 'When', 'Tone', 'Typical content'],
     tableRows: [
-      ['1 — Polite nudge', 'Days 1–7 overdue', 'Polite', 'Amount, due date, easy-payment ask'],
-      ['2 — Firm reminder', 'Days 8–15 overdue', 'Firm', 'Late fee applied, 3-day deadline'],
-      ['3 — Final notice', 'Day 30+ overdue', 'Urgent', '48-hour deadline, collections warning'],
+      ['1 — Polite nudge', 'Days 1–7 overdue', 'Polite', 'Invoice, amount, due date, easy-payment ask'],
+      ['2 — Firm reminder', 'Days 8–15 overdue', 'Firm', 'Fee calculation and specific deadline'],
+      ['3 — Final notice', 'Day 30+ overdue', 'Urgent', 'Total due, 48-hour deadline, next step'],
     ],
     faqs: [
       {
