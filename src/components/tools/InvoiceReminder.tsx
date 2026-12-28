@@ -80,10 +80,6 @@ export function InvoiceReminder({
 
   const amt = num(amount);
   const fee = num(lateFeePct);
-  // A late fee only applies once the due date has actually passed.
-  const appliedFee = daysOverdue >= 1 ? fee : 0;
-  const lateFeeAmount = (amt * appliedFee) / 100;
-  const totalPayable = amt + lateFeeAmount;
 
   const daysOverdue = useMemo(() => {
     if (!dueDate) return 0;
@@ -91,6 +87,11 @@ export function InvoiceReminder({
     const now = new Date(todayISO() + 'T00:00:00').getTime();
     return Math.max(0, Math.floor((now - due) / 86400000));
   }, [dueDate]);
+
+  // A late fee only applies once the due date has actually passed.
+  const appliedFee = daysOverdue >= 1 ? fee : 0;
+  const lateFeeAmount = (amt * appliedFee) / 100;
+  const totalPayable = amt + lateFeeAmount;
 
   const message = useMemo(() => {
     const vars = {
