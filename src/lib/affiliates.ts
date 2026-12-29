@@ -59,4 +59,3 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
 ];
 
 export const ACTIVE_PARTNERS = AFFILIATE_PARTNERS.filter((p) => p.url !== '');
-export const PENDING_PARTNERS = AFFILIATE_PARTNERS.filter((p) => p.url === '');

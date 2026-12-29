@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import { useState } from 'react';
-import { AFFILIATE_PARTNERS, type AffiliatePartner } from '@/lib/affiliates';
+import { ACTIVE_PARTNERS, type AffiliatePartner } from '@/lib/affiliates';
 
 const FAVICON_DOMAINS: Record<string, string> = {
   systemeio: 'systeme.io',
@@ -36,8 +36,6 @@ function PartnerFavicon({ id, name }: { id: string; name: string }) {
 }
 
 function PartnerCard({ partner, index }: { partner: AffiliatePartner; index: number }) {
-  const isActive = partner.url !== '';
-
   return (
     <motion.li
       initial={{ opacity: 0, y: 16 }}
@@ -59,32 +57,27 @@ function PartnerCard({ partner, index }: { partner: AffiliatePartner; index: num
           <p className="text-xs leading-relaxed text-muted">{partner.description}</p>
         </div>
 
-        {isActive ? (
-          <a
-            href={partner.url}
-            target="_blank"
-            rel="noopener noreferrer sponsored"
-            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2.5 text-xs font-bold text-white transition-all duration-200 hover:bg-emerald-600"
-            aria-label={`${partner.cta} — ${partner.name} affiliate offer`}
-          >
-            {partner.cta}
-            <ExternalLink size={12} aria-hidden="true" />
-          </a>
-        ) : (
-          <span
-            className="mt-3 inline-flex w-full cursor-not-allowed items-center justify-center rounded-lg border border-line bg-app px-3 py-2.5 text-xs font-bold text-muted"
-            aria-label={`${partner.name} — partner link coming soon`}
-          >
-            Coming Soon
-          </span>
-        )}
+        <a
+          href={partner.url}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2.5 text-xs font-bold text-white transition-all duration-200 hover:bg-emerald-600"
+          aria-label={`${partner.cta} — ${partner.name} affiliate offer`}
+        >
+          {partner.cta}
+          <ExternalLink size={12} aria-hidden="true" />
+        </a>
       </article>
     </motion.li>
   );
 }
 
-/** Full 5-partner SaaS comparison grid — shown on the Home page and /guides. */
+/** Active-partner SaaS comparison grid — shown on the Home page and /guides. */
 export function AffiliateDirectory() {
+  const count = ACTIVE_PARTNERS.length;
+  const gridCols =
+    count >= 4 ? 'lg:grid-cols-4' : count === 3 ? 'lg:grid-cols-3' : 'md:grid-cols-2';
+
   return (
     <section aria-labelledby="affiliates-directory-heading" className="mt-14">
       <h2 id="affiliates-directory-heading" className="text-center text-2xl font-bold text-ink sm:text-3xl">
@@ -94,8 +87,8 @@ export function AffiliateDirectory() {
         Tools we recommend for sellers, freelancers and small businesses. We may earn a commission when you sign up through these links — at no extra cost to you.
       </p>
 
-      <ul className="mt-8 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {AFFILIATE_PARTNERS.map((p, i) => (
+      <ul className={`mt-8 grid grid-cols-1 items-stretch gap-4 ${gridCols}`}>
+        {ACTIVE_PARTNERS.map((p, i) => (
           <PartnerCard key={p.id} partner={p} index={i} />
         ))}
       </ul>

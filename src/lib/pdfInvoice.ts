@@ -1,5 +1,5 @@
 import type { jsPDF } from 'jspdf';
-import { buildPdf, summaryBox, summaryTable, sectionHeading, type PdfTableRow } from '@/lib/pdfBrand';
+import { buildPdf, summaryTable, sectionHeading, type PdfTableRow } from '@/lib/pdfBrand';
 import type { Currency } from '@/context/AppContext';
 import type { FeeMode, Stage } from '@/lib/reminderTemplates';
 import { formatMoney, formatDate } from '@/lib/format';
@@ -53,11 +53,20 @@ export function generateInvoicePdf(doc: jsPDF, data: InvoiceReportData, currency
     ];
     y = summaryTable(d, margin, y, w, inputRows) + 8;
 
-    y = sectionHeading(d, margin, y, 'Message Preview');
-    const boxW = (w - 6) / 2;
-    summaryBox(d, margin, y, boxW, 'Tone', data.tone, [30, 41, 59]);
-    summaryBox(d, margin + boxW + 6, y, boxW, 'Status', statusText(data), [220, 38, 38]);
-    y += 22;
+    y = sectionHeading(d, margin, y, 'Payment Notice');
+
+    const barH = 11;
+    if (y + barH + 20 > pageH - footerH - 6) {
+      d.addPage();
+      y = ctx.headerH + 16;
+    }
+    d.setFillColor(220, 38, 38);
+    d.roundedRect(margin, y, w, barH, 2, 2, 'F');
+    d.setFont('helvetica', 'bold');
+    d.setFontSize(10);
+    d.setTextColor(255, 255, 255);
+    d.text(statusText(data).toUpperCase(), margin + w / 2, y + 7.5, { align: 'center' });
+    y += barH + 6;
 
     const msgLines = d.splitTextToSize(data.message, w - 8) as string[];
     const boxH = msgLines.length * 5 + 10;

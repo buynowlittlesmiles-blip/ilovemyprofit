@@ -14,7 +14,7 @@ export const PLATFORM_GROUPS: { label: string; platforms: Platform[] }[] = [
       { name: 'Amazon FBA All-In', fee: 30, group: 'Global E-Commerce' },
       { name: 'Etsy', fee: 9.5, group: 'Global E-Commerce' },
       { name: 'eBay', fee: 13, group: 'Global E-Commerce' },
-      { name: 'TikTok Shop', fee: 8, group: 'Global E-Commerce' },
+      { name: 'TikTok Shop', fee: 6, group: 'Global E-Commerce' },
       { name: 'Walmart Marketplace', fee: 15, group: 'Global E-Commerce' },
       { name: 'WooCommerce / Stripe', fee: 2.9, group: 'Global E-Commerce' },
     ],

@@ -1,5 +1,5 @@
 import type { FaqItem } from '@/components/Faq';
-import type { SemanticPageRoute } from '@/pages/SemanticCalculatorPage';
+import type { SemanticPageRoute, WorkedExample } from '@/pages/SemanticCalculatorPage';
 
 export interface ToolRoute {
   path: string;
@@ -52,7 +52,12 @@ export interface PlatformRoute {
   title: string;
   description: string;
   h1: string;
-  guide: string;
+  intro: string;
+  sections: Array<{ h2: string; paragraphs: string[] }>;
+  workedExample: WorkedExample;
+  tableCaption: string;
+  tableHead: string[];
+  tableRows: string[][];
   faqs: FaqItem[];
 }
 
@@ -65,20 +70,60 @@ export const PLATFORM_ROUTES: PlatformRoute[] = [
     description:
       'Free Shopify profit calculator. Shopify charges about 2.9% per online transaction — enter your price, product cost and ad spend to see your true net profit and margin.',
     h1: 'Shopify Profit Calculator (2.9% Fees)',
-    guide:
-      'Shopify is one of the lightest-fee ways to sell online, but "light" is not "zero". Every sale through Shopify Payments costs about 2.9% plus a small fixed fee, and if a customer pays by a manual method or you use a third-party gateway, Shopify adds up to 2% on top. That is why your Shopify dashboard revenue and your bank balance never quite agree. The platform also tempts you into monthly app subscriptions — shipping upsells, review widgets, email tools — which behave like fixed costs and quietly shrink every order\'s margin. The professional habit is to treat the 2.9% as a floor, then add your real per-order app and gateway load as a single effective percentage. Run your typical selling price, product cost and ad spend through the calculator below and you will see the number that matters: what actually lands in your pocket per order. If your margin is under 20% after everything, a single returns spike or discount campaign can erase the month — so price with the full stack in view, not just the headline fee.',
+    intro:
+      "Shopify makes the numbers look simple: 2.9% plus 30 cents on every online sale through Shopify Payments. What actually decides your profit is everything sitting around that rate — the 2% penalty for using a third-party gateway, app subscriptions that bill monthly whether you sell 10 units or 1,000, and the transaction charges hidden inside apps themselves. In 2027, with ad costs still climbing, the sellers who win are the ones who calculate an effective fee rate straight from their monthly statements instead of trusting the headline percentage. Run your real numbers through the calculator below, then price so that margin survives your worst sales month.",
+    sections: [
+      {
+        h2: 'The headline rate is not your effective rate',
+        paragraphs: [
+          "On a typical $50 order, Shopify Payments takes 2.9% ($1.45) plus a flat $0.30, so $1.75 leaves your account. That flat 30 cents is the part sellers underestimate: on a $12 order it is 5.4% effective, on a $150 order it barely registers. If you sell a mix of small and large orders, your blended rate lands somewhere in between, and the only way to know where is to pull last month's statement and divide total processing fees by total revenue. Do that once a quarter — plans, regions, and card types all nudge the real number.",
+          "The 2.9% figure also assumes you stay inside Shopify Payments. Switch to a third-party gateway like PayPal or Authorize.net and Shopify adds its own 2% surcharge on top of whatever that gateway charges — on the same $50 order, a $1.75 fee becomes roughly $2.75. Higher plans shrink that surcharge but never remove it. Then there are card-present sales: in-person transactions through Shopify POS run at a lower 2.7% with no flat fee, so a store doing markets or pop-ups should track online and in-person rates separately instead of averaging them.",
+        ],
+      },
+      {
+        h2: 'Fixed costs are where Shopify margins quietly die',
+        paragraphs: [
+          "Shopify's percentage gets all the attention, but the subscription stack is what actually breaks small stores. Page builders, review apps, email tools, upsell plugins — $15 here, $39 there — and a $68 monthly app bill on 150 orders quietly adds $0.45 to every sale before COGS. At 30 orders a month, that same stack costs $2.27 per order, which can erase the entire margin on low-ticket products. Every app needs to earn its place: divide its monthly cost by the orders it touches, and cancel anything whose per-order cost exceeds the revenue it adds.",
+          "Treat your monthly Shopify bill as part of your pricing math, not overhead you absorb. Add the platform subscription, the app stack, and your theme or domain costs together, then spread that total across your realistic order volume — not your best month, your average one. Price products so the margin still clears 20–30% after fees, shipping, and product cost on that average month. The calculator on this page exists for exactly this: plug in your real app costs and order volume, and see the per-order number you should actually be defending when you set prices.",
+        ],
+      },
+    ],
+    workedExample: {
+      title: 'Worked example: a $50 order on a small Shopify store',
+      paragraphs: [
+        "Say you sell a handcrafted ceramic mug set for $50.00. Your product cost is $18.00 and you charge $6.50 for shipping, which roughly matches what your carrier charges. You pay $68 a month for two apps — a review app and an email tool — and you averaged 150 orders over the last quarter. Card sales run through Shopify Payments at the standard online rate.",
+        "The fee is 2.9% of $50.00 ($1.45) plus the $0.30 flat charge, so $1.75 total. That leaves $48.25 of net revenue. Subtract your $18.00 product cost and the $6.50 shipping, then the $0.45 per-order share of your app bill ($68 ÷ 150), and you keep $23.30 — a 46.6% margin on the sale. Notice the flat 30-cent fee and the app allocation cost you more than the percentage did on this order size.",
+      ],
+      calculation:
+        'Selling price $50.00 − Shopify Payments fee (2.9% × $50.00 = $1.45, + $0.30 = $1.75) = $48.25 net revenue → − $18.00 product cost = $30.25 → − $6.50 shipping = $23.75 → − $0.45 app cost per order ($68 ÷ 150 orders) = $23.30 profit → margin: $23.30 ÷ $50.00 = 46.6%.',
+      takeaway:
+        'On small orders, fixed costs — the $0.30 flat fee and your per-order app allocation — matter more than the percentage. Raise your average order value or bundle products, and your effective fee rate falls immediately.',
+    },
+    tableCaption: '2027 Shopify fee comparison on a $50 order',
+    tableHead: ['Fee line', 'Rate / basis', 'Example on a $50 order'],
+    tableRows: [
+      ['Shopify Payments — online card', '2.9% + $0.30 per transaction', '$1.45 + $0.30 = $1.75'],
+      ['Third-party gateway (PayPal, etc.)', "Gateway's own rate + 2.0% Shopify surcharge", '$1.75 + $1.00 = $2.75'],
+      ['In-person card (Shopify POS)', '2.7%, no flat per-transaction fee', '2.7% × $50.00 = $1.35'],
+      ['App subscriptions', 'Fixed monthly cost spread across orders', '$68 ÷ 150 orders ≈ $0.45 per order'],
+      ['Effective processing rate', 'Total card fees ÷ revenue', '$1.75 ÷ $50.00 = 3.5%'],
+    ],
     faqs: [
       {
-        q: 'What percentage does Shopify take per sale?',
-        a: 'Roughly 2.9% plus a small fixed fee on online card payments when you use Shopify Payments. If you use a third-party gateway, Shopify adds up to 2% extra, so your effective fee can be closer to 5%.',
+        q: "Is Shopify's fee always 2.9% plus 30 cents?",
+        a: "No. The rate varies by plan and country — higher-tier plans pay a lower percentage — and in-person sales through Shopify POS run cheaper. Third-party gateways add Shopify's 2% surcharge on top of their own rates. Check your plan's current card rates and verify against your monthly statements.",
       },
       {
-        q: 'Does the 2.9% fee include payment processing?',
-        a: 'Yes — the 2.9% is the Shopify Payments processing rate. Fixed per-transaction cents, currency conversion and third-party gateway surcharges are separate and should be added to your effective fee.',
+        q: 'How do I calculate my effective Shopify fee rate?',
+        a: 'Pull your Shopify Payments statement for a full month and divide total processing fees by total sales volume. That blended percentage, plus the per-order flat fee, is what you should use in pricing. Repeat quarterly, because card mix, plan changes, and regional rates all shift the number.',
       },
       {
-        q: 'How do I improve my Shopify profit margin?',
-        a: 'Raise your average order value with bundles so fixed fees matter less, audit monthly app subscriptions that act as hidden fixed costs, and re-check your margin here every time a fee or ad budget changes.',
+        q: 'Do apps really affect my profit per order?',
+        a: 'Heavily. App subscriptions are fixed monthly costs, so their per-order impact shrinks or explodes with volume. A $68 app stack is $0.45 per order at 150 orders but $2.27 at 30 orders. Divide each app\'s cost by the orders it influences and cancel anything that costs more than it earns.',
+      },
+      {
+        q: 'Does Shopify take a fee on shipping and tax too?',
+        a: 'Yes. Shopify Payments applies its percentage to the full amount the customer pays, including shipping charges and sales tax where you collect it. Factor that total into your effective rate, and configure tax settings correctly so you are not paying percentage fees on money you merely collect for the government.',
       },
     ],
   },
@@ -90,20 +135,60 @@ export const PLATFORM_ROUTES: PlatformRoute[] = [
     description:
       'Free Amazon FBA profit calculator. Amazon takes about 15% referral fee per sale — add your product cost, FBA fulfilment and ad spend to see your real per-unit profit.',
     h1: 'Amazon FBA Profit Calculator (15% Referral Fee)',
-    guide:
-      'Amazon FBA is a fulfilment machine with a heavy fee stack. The headline number is the 15% referral fee Amazon charges on most categories, but it is only the beginning. On top sit FBA fulfilment fees (pick, pack and ship per unit), monthly storage — which climbs sharply in Q4 — long-term storage surcharges for slow stock, return processing fees, and the cost of advertising, since most FBA sellers run Amazon PPC to stay visible. A product that looks profitable at 15% can lose money once fulfilment and ads are counted, which is why experienced sellers compute a per-unit landed cost before they ever set a list price. The right way to use this calculator is to fold fulfilment and advertising into the cost fields and use 15% (or your category\'s actual referral rate) as the fee percentage. If your per-unit profit is thin, price increases flow almost entirely to the bottom line, but so does every point of excess inventory storage — check your numbers after every fee schedule change, because Amazon revises them regularly.',
+    intro:
+      "Amazon's 15% referral fee is the number everyone quotes, but it is maybe half the story for an FBA seller. Per-unit fulfilment fees, storage that nearly triples in Q4, and PPC spend that can rival the referral fee itself all sit between your sale price and your deposit. In 2027, with fees repriced more often than ever, the sellers who stay profitable are the ones who work out a per-unit landed cost before they set a price — not after Amazon's first disbursement disappoints. Enter your product's real numbers below and see what each sale actually nets.",
+    sections: [
+      {
+        h2: 'The 15% referral fee is only the opening bid',
+        paragraphs: [
+          "Most categories sit at 15% of the item price, so a $29.99 product hands Amazon $4.50 before anything else is counted. Some categories run lower or higher, and minimum referral fees can catch very cheap items, so confirm your exact category rather than assuming. The number that matters more is the stack: referral fee plus FBA fulfilment fee plus storage. On that same $29.99 unit, a standard-size fulfilment fee around $3.65 and average storage near $0.12 push Amazon's take past $8.27 — more than a quarter of the sale price before you have paid for the product itself.",
+          "Fulfilment fees are tiered by size and weight, and the tiers move — Amazon reprices them at least annually, and heavy or oversized items jump in much larger steps. Measure your packaged product precisely, because dropping one inch out of a dimension band can cut the fee by a dollar or more per unit. Storage is the other moving part: base rates apply most of the year, then October through December surcharges can push the same unit's storage cost to roughly triple. Plan Q4 inventory on Q4 pricing, or your restock will look profitable in September and bleed cash in November.",
+        ],
+      },
+      {
+        h2: 'PPC is a product cost, not a growth experiment',
+        paragraphs: [
+          'Advertising is where FBA margins go to die quietly. Your ACOS — ad spend divided by ad sales — acts like a second commission on every sale it touches. At a 10% blended ACOS on a $29.99 product, you are paying about $3.00 per ad-attributed sale, nearly as much as the fulfilment fee. Push ACOS to 30% and that same unit costs $9.00 in ads, which turns a healthy product into a donation. Know your break-even ACOS: your total margin after Amazon fees and product cost. Bid below it on a blended basis and you can scale without surprises.',
+          'The habit that keeps FBA sellers solvent is the per-unit landed cost calculation. Take your sale price, subtract the referral fee, the fulfilment fee, realistic storage (including Q4 rates), and an honest average PPC cost per sale, then subtract the product cost and inbound shipping from your supplier. Whatever survives is your true profit, and it is usually 20–40% lower than what the naive "price minus 15%" math suggests. Run every new product through this calculator before you order inventory, and re-run it every time Amazon adjusts its fee schedule — which, lately, is every year.',
+        ],
+      },
+    ],
+    workedExample: {
+      title: 'Worked example: a $29.99 FBA kitchen gadget',
+      paragraphs: [
+        'You source a silicone kitchen gadget for $8.50 landed from your supplier, including inbound freight, and list it at $29.99 with FBA. It fits the standard size tier at under one pound, so fulfilment runs about $3.65 per unit, and your storage share averages $0.12 per unit outside Q4. Over the last 90 days you spent $300 on PPC, and ads drove 100 sales.',
+        'Amazon takes 15% of $29.99 — $4.50 — as the referral fee. Stack the $3.65 fulfilment fee, $0.12 storage, and $3.00 of ads per ad-attributed sale ($300 ÷ 100), and Amazon-side costs total $11.27. Subtract your $8.50 product cost from the remaining $18.72 and you keep $10.22 per unit, a 34.1% margin. Skip the ad line in your math and you would believe you earn $13.22 — a 30% fantasy gap that shows up as a surprise in your disbursement.',
+      ],
+      calculation:
+        'Selling price $29.99 − referral fee (15% × $29.99 = $4.50) = $25.49 → − FBA fulfilment fee $3.65 = $21.84 → − storage $0.12 = $21.72 → − PPC per ad-attributed sale ($300 ÷ 100 = $3.00) = $18.72 → − product cost $8.50 landed = $10.22 profit → margin: $10.22 ÷ $29.99 = 34.1%.',
+      takeaway:
+        'Compute landed cost per unit — referral, fulfilment, storage, and ads included — before you set a price. If the surviving margin is under 20%, fix the product, the dimensions, or the price before you order inventory.',
+    },
+    tableCaption: '2027 Amazon FBA fee breakdown on a $29.99 sale',
+    tableHead: ['Fee line', 'Rate / basis', 'Example on a $29.99 sale'],
+    tableRows: [
+      ['Referral fee', '15% of item price (most categories)', '15% × $29.99 = $4.50'],
+      ['FBA fulfilment fee', 'Standard size, up to 1 lb', '$3.65 per unit'],
+      ['Monthly storage (Jan–Sep)', 'Per-unit share of cubic-foot rate', '≈ $0.12 per unit'],
+      ['Q4 storage (Oct–Dec)', 'Surcharge of roughly 3× base rate', '≈ $0.36 per unit'],
+      ['PPC cost', 'Blended ACOS of 10% on ad-driven sales', '$300 ÷ 100 sales = $3.00 per sale'],
+    ],
     faqs: [
       {
-        q: 'What is Amazon\'s referral fee on FBA sales?',
-        a: 'Most categories carry a 15% referral fee, though some range from 8% to 15%. It applies to the total sales price including shipping, so it is larger than many sellers expect.',
+        q: 'Is the Amazon referral fee always 15%?',
+        a: "No. Fifteen percent covers most categories, but others range lower or higher, and some categories carry minimum referral fees that bite on cheap items. Certain categories also use tiered pricing by price band. Confirm your exact category's rate in Seller Central before building a pricing model around 15%.",
       },
       {
-        q: 'Are FBA fulfilment fees separate from the 15%?',
-        a: 'Yes. Fulfilment fees are charged per unit based on size and weight, on top of the referral fee. Enter them in the cost field so the calculator reflects your true per-unit economics.',
+        q: 'What is a good ACOS for FBA in 2027?',
+        a: 'The right target is your break-even ACOS: your margin after referral, fulfilment, storage, and product cost. If a unit nets 35% before ads, a 20% ACOS still leaves profit; at a 15% margin it does not. Judge ad spend against per-unit landed cost, never against a generic benchmark.',
       },
       {
-        q: 'Why is my FBA profit lower than expected?',
-        a: 'Usually referral fee plus fulfilment plus PPC ads plus storage all hit the same sale. Convert them into a single effective percentage and per-unit cost, then re-run your numbers here to see the real margin.',
+        q: 'Why did my FBA storage fees triple in Q4?',
+        a: 'Amazon applies elevated storage surcharges from October through December, roughly tripling the base monthly rate for standard-size inventory. Slow-moving or bulky stock feels it most. Forecast Q4 storage on surcharge rates, sell through inventory faster, and keep long-shelf-life items on a lighter restock cadence through the quarter.',
+      },
+      {
+        q: 'How do I calculate per-unit landed cost on FBA?',
+        a: 'Start with the sale price and subtract the referral fee, the FBA fulfilment fee, average monthly storage per unit (use Q4 rates for Q4 planning), and your average PPC cost per sale. Then subtract supplier cost and inbound freight. What remains is your true per-unit profit — price against that number.',
       },
     ],
   },
@@ -115,20 +200,60 @@ export const PLATFORM_ROUTES: PlatformRoute[] = [
     description:
       'Free eBay profit calculator. eBay final value fees run about 13.25% per order — enter your selling price, item cost and shipping to see what you actually keep.',
     h1: 'eBay Profit Calculator (13.25% Final Value Fees)',
-    guide:
-      'eBay\'s fee system is famous for its small print. The final value fee — about 13.25% on most categories — covers the sale itself and includes payment processing, but it is charged on the total amount of the sale, which includes the shipping fee you charge the buyer. Add an international fee if you sell across borders, optional listing upgrade fees, and promoted listings percentages if you boost visibility, and your effective rate can drift well above 13%. For sellers who list heavily, the monthly store subscription changes the math again by lowering the per-order percentage. The practical approach is to compute one blended rate from your last month of eBay statements and use it here. Then check the shipping gap: buyers see high shipping charges and abandon carts, while sellers who eat shipping see margins evaporate. The calculator below handles both — put your item price, item cost and shipping cost in, use 13.25% as the default fee, and the live result shows the profit that actually reaches your account after eBay takes its share.',
+    intro:
+      "eBay's 13.25% final value fee is the single biggest line item on most sales, and it quietly includes payment processing — there's no separate 3% chunk like on some marketplaces. What catches sellers out in 2027 is what the percentage applies to: the total sale amount including shipping and sales tax, not just your item price. A $50 jacket with $9 shipping gets charged on $59, so the difference between underpricing and pricing shipping honestly lands directly in your margin. Add the per-order fixed fee, optional Promoted Listings spend, and cross-border surcharges, and your real rate can drift well past 13.25%. Track it from your monthly statement, not the published headline number.",
+    sections: [
+      {
+        h2: 'Know what 13.25% actually covers',
+        paragraphs: [
+          "The 13.25% rate bundles most sellers' costs into one line: category fee plus payment processing. The math is straightforward — multiply the total order value by 0.1325, then add the fixed per-order fee. On most categories that's the whole story. But check your category: books, media, and some heavy equipment categories carry different rates, and business sellers in certain verticals see slightly different structures. If you're selling under any Store subscription, your percentage drops in tiers, which matters once you cross a few hundred orders a month. The trap isn't the rate itself; it's assuming it applies only to your item price.",
+          "Blended rate is the number to watch. Pull your statement, divide total selling fees by total sales, and you'll usually land somewhere between 13% and 16% once Promoted Listings and international orders are in the mix. That blended figure is what your pricing should be built on — not the advertised rate. Sellers who price to a flat 13.25% consistently find their margins a couple of points thinner than projected, because shipping-heavy orders and ad-attributed sales push the effective percentage upward. Recalculate it monthly; your volume mix changes faster than you think.",
+        ],
+      },
+      {
+        h2: 'Pricing shipping and fees into your margin',
+        paragraphs: [
+          "Because the fee percentage includes shipping, cheap or free shipping offers cost you more than they look. If you bundle shipping into the item price, you're paying 13.25% on money that's really label cost. Charging shipping separately doesn't dodge the fee either — eBay still calculates on the combined total — but it keeps your pricing transparent and lets you see exactly where the margin goes. The practical fix is to price the item as if shipping were free, then decide deliberately how much of the label cost you pass through.",
+          "Promoted Listings is where discipline pays. A 2% ad rate on your top sellers can be worth it, but run the numbers per listing: on a $66.50 order, an extra 2% is $1.33, which is real money once you multiply by monthly volume. International sales add their own surcharge. Before listing, set a minimum acceptable profit in dollars, work backwards through the fee stack, and walk away from sourcing that can't clear that bar. Tools that model the full fee stack per listing save hours of spreadsheet work every week.",
+        ],
+      },
+    ],
+    workedExample: {
+      title: 'Worked example: vintage denim jacket, $58.00 + $8.50 shipping',
+      paragraphs: [
+        'You list a vintage denim jacket for $58.00 and charge $8.50 shipping; the buyer pays $66.50 all in, and the actual label costs you $9.25. You sourced the jacket for $22.00 and ran Promoted Listings at 2% on this sale. The buyer is domestic, so no international fee applies. eBay charges its 13.25% final value fee on the full $66.50 — item, shipping, everything — which comes to $8.81, plus the $0.40 per-order fixed fee.',
+        "Add it up: $8.81 in percentage fees, $0.40 fixed, and $1.33 for Promoted Listings gives $10.54 in total selling fees — an effective rate of 15.85% on the order. Subtract fees and the $9.25 label from $66.50 and you're at $46.71 before product cost; take out the $22.00 you paid for the jacket and the order clears $24.71 in profit, a 37.2% margin. Notice the effective rate sits more than 2.5 points above the headline 13.25% once ads are included — that gap is exactly why you should price off your own blended numbers.",
+      ],
+      calculation:
+        'Total charged: $58.00 + $8.50 = $66.50. Final value fee: $66.50 × 13.25% = $8.81. Promoted Listings: $66.50 × 2% = $1.33. Per-order fee: $0.40. Total selling fees: $8.81 + $1.33 + $0.40 = $10.54. Net after fees and label: $66.50 − $10.54 − $9.25 = $46.71. Profit: $46.71 − $22.00 item cost = $24.71. Margin: $24.71 ÷ $66.50 = 37.2%.',
+      takeaway:
+        'Ads and the fixed fee pushed the real rate to 15.85%, not 13.25%. Price from your own blended rate and a minimum dollar profit per listing, or marketplace fees will quietly set your prices for you.',
+    },
+    tableCaption: '2027 eBay fee comparison on a $66.50 order ($58.00 item + $8.50 shipping)',
+    tableHead: ['Fee line', 'Rate / basis', 'Example on $66.50 order'],
+    tableRows: [
+      ['Final value fee (incl. payment processing)', '13.25% of item + shipping + tax', '$8.81'],
+      ['Per-order fixed fee', '$0.40 per order', '$0.40'],
+      ['Promoted Listings (optional)', '2% of ad-attributed sales', '$1.33'],
+      ['International fee (cross-border sales only)', '1.65% of total order value', '$0.00 (domestic sale)'],
+      ['Effective selling fees', 'Blended rate, taken from your statement', '$10.54 (15.85%)'],
+    ],
     faqs: [
       {
-        q: 'What is eBay\'s final value fee?',
-        a: 'About 13.25% of the total sale amount — including shipping charges — for most categories, plus a fixed per-order fee. It combines commission and payment processing into one rate.',
+        q: "Does eBay's 13.25% fee really include payment processing?",
+        a: "Yes. eBay's final value fee bundles payment processing into the 13.25% for most US sellers, so there's no separate percentage charge for accepting payments. You still pay the fixed per-order fee on top of the percentage, and optional costs like Promoted Listings or international surcharges sit outside the headline rate.",
       },
       {
-        q: 'Does eBay charge fees on shipping?',
-        a: 'Yes. Final value fees apply to the total amount of the sale, including whatever shipping you charge the buyer. If you offer free shipping, the fee applies to the item price alone but you absorb the cost.',
+        q: "Is eBay's fee charged on shipping?",
+        a: 'Yes — the final value fee applies to the total sale amount, which includes the item price, shipping the buyer pays, and sales tax. A $50 item with $10 shipping is charged as if it were a $60 sale, so undercharging shipping quietly increases your fee cost in dollar terms.',
       },
       {
-        q: 'Is an eBay Store subscription worth it?',
-        a: 'If you list more than a handful of items a month, store subscriptions lower the final value percentage. Compare your monthly sales volume against the subscription cost and use your blended rate in this calculator.',
+        q: 'How do I find my real blended fee rate?',
+        a: 'Download your monthly statement, divide total selling fees by total sold amount, and multiply by 100. Most sellers land between 13% and 16% once Promoted Listings, international fees, and store discounts are included. Recalculate each month, because your mix of ad-attributed and international orders will move the number.',
+      },
+      {
+        q: 'Do store subscriptions lower eBay fees?',
+        a: 'Yes. Store subscriptions tier the final value percentage down by category and volume, so high-volume sellers often pay materially less than 13.25% on many categories. Run the numbers on your monthly sales: if the subscription cost is smaller than the percentage savings across your volume, upgrading pays for itself.',
       },
     ],
   },
@@ -140,20 +265,60 @@ export const PLATFORM_ROUTES: PlatformRoute[] = [
     description:
       'Free Etsy profit calculator. Etsy charges 6.5% transaction fee plus listing and payment fees — enter your price and costs to see your true per-sale profit.',
     h1: 'Etsy Profit Calculator (6.5% Transaction Fee)',
-    guide:
-      'Etsy looks cheap at 6.5%, but that transaction fee is only one layer of a multi-part stack. Every listing costs $0.20 for four months, Etsy Payments takes its own processing percentage plus a fixed fee that varies by country, and Offsite Ads charges a further 12–15% when Etsy advertises your product and it sells — which you cannot fully opt out of once you pass a revenue threshold. Add shipping subsidies and occasional seller-imposed discounts, and an order that looked like 93% margin on paper can land closer to 75% before you have bought materials. Handmade sellers feel this most because labour is often invisible in the price. The fix is discipline: list every layer — transaction, listing, payment processing, Offsite Ads, shipping subsidy — as either a percentage or a fixed per-order cost, and run the real numbers below. If your margin after the full stack is under 25%, revisit your pricing: Etsy buyers are less price-sensitive than you think, and material or labour cost increases rarely pause for your fee structure.',
+    intro:
+      "Etsy looks cheap at 6.5% until you stack the other fees on top. A single sale carries the $0.20 listing fee, the transaction fee, and an Etsy Payments processing charge that varies by country — around 3% plus $0.25 in the US. If the buyer arrives through an Offsite Ad, another 12–15% lands on the order, and once your shop passes $10,000 in annual sales, participating is mandatory. Then there's the fee nobody charges you for but everybody forgets: your own labour. Handmade sellers who price at materials plus fees routinely earn under minimum wage per hour. Build your labour cost into the price from the start.",
+    sections: [
+      {
+        h2: 'How the Etsy fee stack adds up',
+        paragraphs: [
+          "Every Etsy order starts with a $0.20 listing fee that covers four months or until the item sells, whichever comes first. The 6.5% transaction fee applies to the item price plus whatever you charge for shipping, and Etsy Payments takes its own percentage plus a fixed fee on top — 3% and $0.25 for US sellers, different numbers elsewhere. Renewals, listing upgrades, and Offsite Ads each add their own slice. None of these are huge alone, but stacked together they typically eat 8% to 12% of an order before Offsite Ads, so model the full stack, not the headline 6.5%.",
+          "Offsite Ads deserves special attention because it's the fee sellers miss most often. When Etsy advertises your product on Google or social media and the buyer purchases within 30 days, you pay 15% on that order if you made under $10,000 last year — 12% if you're over, with participation then compulsory. The order itself tells you when the fee applies, so check before you celebrate a big sale. Some sellers adjust pricing or shipping to offset offsite orders; others accept the thinner margin as the cost of reach. Either way, decide with numbers, not vibes.",
+        ],
+      },
+      {
+        h2: 'Pricing handmade work so margin survives',
+        paragraphs: [
+          "Materials plus fees is the formula that keeps handmade shops broke. A mug with $9.50 in clay and glaze isn't an $18 mug once Etsy takes its cut, shipping costs more than you charged, and you spent 45 minutes throwing, trimming, and glazing. Pay yourself an hourly rate — even a modest one — and treat it as a real cost line, not something you'll recover 'eventually'. Labour is invisible in Etsy's fee reports because Etsy never sees it — which is exactly why it disappears from so many small-shop pricing decisions.",
+          "Aim for a net margin above 25% after every cost, including your wage. If a product can't hit that at a price your market accepts, it's a marketing problem or a product problem — not a fee problem. Etsy's cut is roughly 10% all-in for most shops; if your margin collapses below your target, the fee structure isn't the leak. Raise prices in small steps, watch conversion, and retire listings that stay underwater. Review your effective rate quarterly, since Offsite Ads volume and payment-processing differences between countries will move it around over time.",
+        ],
+      },
+    ],
+    workedExample: {
+      title: 'Worked example: handmade ceramic mug, $32.00 + $6.00 shipping',
+      paragraphs: [
+        'A mug sells for $32.00 with $6.00 shipping the buyer pays, so the order totals $38.00. The label costs you $5.10, materials run $9.50, and you spent 45 minutes of hands-on time — at $18.00 an hour, that\'s $13.50 in labour. The buyer found the listing through Etsy search, so no Offsite Ads fee applies. Fees on this order: the $0.20 listing fee, a 6.5% transaction fee on the full $38.00, and Etsy Payments at 3% plus $0.25.',
+        "The transaction fee is $2.47 and processing takes $1.39, so with the listing fee the marketplace takes $4.06 — about 10.7% of the order, well above the headline 6.5%. After fees and the label, you're holding $28.84; materials take it to $19.34. Then pay yourself the $13.50: the mug leaves $5.84, a 15.4% margin and far under the 25% you should target. Nothing is wrong with the fees — the price is. At $42.00 plus $6.00 shipping, the same order clears $14.89, more than double, and you're finally paying yourself properly.",
+      ],
+      calculation:
+        'Order total: $32.00 + $6.00 = $38.00. Transaction fee: $38.00 × 6.5% = $2.47. Processing: $38.00 × 3% + $0.25 = $1.39. Listing fee: $0.20. Total fees: $0.20 + $2.47 + $1.39 = $4.06. After fees and label: $38.00 − $4.06 − $5.10 = $28.84. Minus materials $9.50 = $19.34. Minus labour $13.50 = $5.84 profit. Margin: $5.84 ÷ $38.00 = 15.4%.',
+      takeaway:
+        "Etsy's visible fees were only 10.7% of the order — it was the unpriced labour that broke the margin. Charge for your hours and hold 25% net, and the fee stack becomes a line item instead of a problem.",
+    },
+    tableCaption: '2027 Etsy fee comparison on a $38.00 order ($32.00 item + $6.00 shipping)',
+    tableHead: ['Fee line', 'Rate / basis', 'Example on $38.00 order'],
+    tableRows: [
+      ['Listing fee', '$0.20 per listing, per 4 months', '$0.20'],
+      ['Transaction fee', '6.5% of item price + shipping', '$2.47'],
+      ['Etsy Payments processing (US)', '3% + $0.25; varies by country', '$1.39'],
+      ['Offsite Ads (only if buyer came from an ad)', '15% under $10k annual sales; 12% and mandatory above', '$0.00 (search sale) / $5.70 (offsite sale)'],
+      ['Effective marketplace fees (no Offsite Ads)', 'Listing + transaction + processing', '$4.06 (10.7%)'],
+    ],
     faqs: [
       {
-        q: 'What fees does Etsy charge per sale?',
-        a: 'A 6.5% transaction fee, a $0.20 listing fee, Etsy Payments processing (percentage plus fixed fee, varies by country), and 12–15% Offsite Ads fee when applicable. Together they usually total 10–25% of a sale.',
+        q: 'What percentage does Etsy take in total?',
+        a: "Beyond the 6.5% transaction fee, add the $0.20 listing fee and payment processing (about 3% plus $0.25 in the US), which pushes most shops to an effective 9–11% before Offsite Ads. A sale attributed to an Offsite Ad adds another 12–15%, so check each order's fee breakdown in your dashboard.",
       },
       {
-        q: 'Is the $0.20 listing fee charged every sale?',
-        a: 'It is charged per listing, renewed every four months or when the listing sells out and auto-renews. Per sale it is small, but it belongs in your cost field for accuracy.',
+        q: 'Can I opt out of Offsite Ads?',
+        a: 'If your shop made under $10,000 in the last 365 days, you can opt out in your shop settings and skip the 15% fee. Above $10,000, participation is mandatory and the rate drops to 12%. Either way, the fee only applies when the buyer clicked an offsite ad within 30 days before buying.',
       },
       {
-        q: 'Can I turn off Offsite Ads on Etsy?',
-        a: 'Shops under $10,000 in annual sales can opt out; above that, participation is mandatory. If Offsite Ads applies to you, add 12–15% to your effective fee rate here.',
+        q: 'How should I price handmade items for profit?',
+        a: "Add materials, labour at a real hourly rate, and shipping cost, then apply a markup that leaves 25% or more net after all Etsy fees. If the resulting price feels high, adjust the product or its positioning — don't silently delete your own wages just to hit a familiar price point.",
+      },
+      {
+        q: 'Does the $0.20 listing fee renew automatically?',
+        a: "A listing runs for four months or until it sells, whichever comes first, then renews at $0.20 if it hasn't sold. Auto-renewal is on by default for most shops, so check your settings if you carry a large catalogue — dormant listings quietly add up at $0.20 each per renewal cycle.",
       },
     ],
   },
@@ -165,20 +330,60 @@ export const PLATFORM_ROUTES: PlatformRoute[] = [
     description:
       'Free TikTok Shop profit calculator. TikTok Shop commission runs about 6% per sale — enter your price, product cost and shipping to see your true net profit.',
     h1: 'TikTok Shop Profit Calculator (6% Commission)',
-    guide:
-      'TikTok Shop is the newest major marketplace and its fee structure is still moving. The core commission sits around 6% per sale, but the real cost of selling there lives elsewhere: affiliate commissions to creators — often 10–20% when you work with live sellers — subsidised flash-sale prices, shipping programme fees, and return rates that run higher than traditional e-commerce because impulse purchases dominate. None of that appears in the headline 6%. Sellers who scale on TikTok Shop successfully treat creator commissions as a marketing cost with its own line, not part of the platform fee, and they price products with enough margin to survive both the 6% commission and a 15% affiliate split. The calculator below lets you model this precisely: keep 6% as the platform fee, put your average creator commission into the fee or cost field as your strategy dictates, and check the profit left per order. If the number only works at full price with no promotions, your margin is too thin for a discount-driven, live-selling marketplace.',
+    intro:
+      "TikTok Shop's 6% platform commission is not where your margin goes to die — it's everything stacked on top. In 2027 the sellers bleeding cash are the ones who model the 6% and nothing else, then wonder why payouts look thin. Creator and affiliate commissions routinely run 10–20% for live sellers, flash-sale prices come out of your pocket, the shipping programme charges per label, and impulse-driven return rates eat another few points. Price with the full stack in mind: treat the 6% as the floor, budget 15% for creators as your default, and check your true per-order profit before chasing volume. The calculator below runs those numbers in seconds.",
+    sections: [
+      {
+        h2: 'The 6% is the floor, not the ceiling',
+        paragraphs: [
+          "Every order pays the 6% platform commission off the top, calculated on the item price after any seller-funded discounts — so a $60.00 sale costs you $3.60 before anything else moves. The surprise for most sellers is that this is the smallest line on the payout statement. TikTok's recommendation engine rewards products with aggressive affiliate rates, and if you sell through live or affiliate creators, 10–20% commission is the going rate in most categories. Model the 6% and creator commissions as two separate lines so you can see exactly what each channel nets you.",
+          "Subsidised pricing is the hidden tax. Flash sales and promotional campaigns expect you to fund the discount, which can wipe 10% or more off your realised price on the exact orders the algorithm pushes hardest. The shipping programme buys fulfilment reliability at a per-label cost, and impulse purchases return at rates traditional marketplaces rarely see — budget a returns provision as a percentage of revenue, not an afterthought. Sellers who survive 2027 price to a fully loaded cost per order and treat every campaign as its own margin scenario.",
+        ],
+      },
+      {
+        h2: 'How to price for real margin',
+        paragraphs: [
+          "Work backwards from the payout you need. If a $60.00 order carries 6% platform fee ($3.60), a 15% creator commission ($9.00), a $4.20 shipping label and a 5% returns provision ($3.00), your landed revenue is roughly $40.20 before product cost. Add your unit cost, pick your target margin, and only then set the list price — not the other way round. Sellers who price cost-plus without the fee stack routinely discover their 'profitable' SKU nets pennies once live selling starts.",
+          "Run each channel separately. Organic video with no affiliate pays 6% plus shipping; a creator-driven live sale can pay 6% plus 20% commission plus a campaign subsidy plus higher returns. That spread is often 10+ points of margin on identical products, so track net per order by channel and push volume toward the profitable mix instead of the loudest one. Re-run the numbers whenever TikTok tweaks commission tiers or campaign terms — which it does more often than most marketplaces.",
+        ],
+      },
+    ],
+    workedExample: {
+      title: 'Worked example: one $60.00 live-selling order',
+      paragraphs: [
+        "Say you sell a gadget at a $60.00 list price through a creator's livestream. The 6% platform commission takes $3.60. Your creator agreement pays 15% affiliate commission — another $9.00. You fulfil through TikTok's shipping programme at a $4.20 label, and you reserve a 5% provision for returns and refunds, which is $3.00 on this order. Product cost including packaging is $22.00, and you spent $6.00 in ad credits supporting the listing.",
+        'That leaves $60.00 − $3.60 − $9.00 − $4.20 − $3.00 − $22.00 − $6.00 = $12.20 of profit, a 20.3% net margin. Solid — but run the same product as an organic video with no creator (and the same $6.00 ad spend) and the identical order nets $21.20. The gap is the true price of live selling, and you only see it by modelling each fee line separately.',
+      ],
+      calculation:
+        '$60.00 − $3.60 (6% platform fee) − $9.00 (15% creator commission) − $4.20 (shipping label) − $3.00 (5% returns provision) − $22.00 (product cost) − $6.00 (ad spend) = $12.20 profit, or 20.3% net margin.',
+      takeaway:
+        'The 6% never decides your margin; the creator rate, shipping label and returns provision do. Model all of them per order and price to the worst realistic channel, not the best.',
+    },
+    tableCaption: '2027 TikTok Shop fee breakdown on a $60.00 live-selling order',
+    tableHead: ['Fee line', 'Rate / basis', 'Example on $60.00'],
+    tableRows: [
+      ['Platform commission', '6% of item price after discounts', '$3.60'],
+      ['Creator / affiliate commission', '10–20% typical; 15% modelled', '$9.00'],
+      ['Shipping programme label', 'Flat per-order cost', '$4.20'],
+      ['Returns provision', '5% of revenue', '$3.00'],
+      ['Supporting ad spend', 'Discretionary', '$6.00'],
+    ],
     faqs: [
       {
-        q: 'What commission does TikTok Shop charge?',
-        a: 'Around 6% per sale in most markets, though introductory rates and market-specific structures change. Check your seller centre for the current rate and use it here.',
+        q: 'Does TikTok Shop really charge only 6%?',
+        a: 'The platform commission is 6%, but real all-in costs are far higher once creator commissions (often 10–20%), seller-funded flash-sale discounts, shipping programme labels and returns are added. Model the 6% and every add-on separately to see your true per-order margin.',
       },
       {
-        q: 'Do affiliate commissions come out of my margin too?',
-        a: 'Yes. Creator or affiliate commissions — commonly 10–20% — are paid on top of the platform commission. Model them in the cost or fee fields to see your real per-order profit.',
+        q: 'How much should I pay creators in 2027?',
+        a: "Most categories run 10–20% for live and affiliate sellers. Open around 10–12% for evergreen affiliate deals and reserve 15–20% for campaigns where a creator's live push drives real volume, then check net margin per order before you commit.",
       },
       {
-        q: 'Are TikTok Shop returns a big margin factor?',
-        a: 'Impulse and live-driven purchases return more often than traditional e-commerce. Track your return rate monthly and make sure the margin on kept orders covers the cost of returned ones.',
+        q: 'Do returns really cost that much?',
+        a: 'Impulse purchases made from short videos return at much higher rates than search-driven marketplaces. Each refund returns the full item price, you usually lose the original label cost, and opened or worn goods may be unsellable — a 5%-of-revenue provision is a sane starting buffer.',
+      },
+      {
+        q: 'Is the 6% commission charged on the discounted price?',
+        a: 'Yes — the 6% is calculated on the amount the buyer actually pays after seller-funded discounts and flash-sale markdowns. Cutting a $60.00 item to $45.00 drops your commission to $2.70, but your subsidy cost rises; model the whole order, not the fee line.',
       },
     ],
   },
@@ -190,20 +395,60 @@ export const PLATFORM_ROUTES: PlatformRoute[] = [
     description:
       'Free Upwork fee calculator. Upwork charges freelancers about 10% per contract — enter your project rate and costs to see what you actually take home.',
     h1: 'Upwork Fee Calculator (10% Freelancer Fee)',
-    guide:
-      'Upwork\'s freelancer service fee is a flat 10% of what you bill a client, deducted before the money reaches you. On a 1,000 project, 100 disappears Upwork-ward — and that is before the Connects you spend bidding on jobs, the currency conversion spread if your client pays in dollars and you are paid locally, and withdrawal fees to get the money into your bank. Freelancers who treat the posted rate as their income systematically underprice: to clear 1,000 after Upwork\'s cut, you need to bill about 1,111. The calculator below does the reverse math for you — enter what you plan to charge, keep 10% as the fee, and the live result shows your take-home. Use it before every proposal, especially fixed-price ones where scope creep quietly turns a profitable rate into minimum wage. Long-term contracts deserve a re-check too: a 10% fee on a retainer repeated twelve times a year is real money, and knowing your true hourly after-fees is the difference between a freelance business and an expensive hobby.',
+    intro:
+      "Upwork's freelancer service fee has been a flat 10% for years, and in 2027 it still is — deducted before payout, off the top of every fixed-price milestone and hourly invoice. The number itself is easy. The trap is everything around it: Connects you buy to bid, withdrawal and currency-conversion fees stacked on payout, and fixed-price contracts that quietly grow until your effective hourly rate collapses. Price contracts by dividing your target net by 0.9, then add bidding and cash-out costs on top. If you want $1,000 in the bank, you bill about $1,111 — not $1,000 — and that single habit fixes most fee surprises.",
+    sections: [
+      {
+        h2: 'The flat 10%, and what sits around it',
+        paragraphs: [
+          'Every contract pays 10% off the top, before the money reaches your account. On a $1,200 fixed-price project that is $120.00; on $5,000 of hourly work across a month, $500. There is no sliding scale to chase and no tier to game, which makes planning simple: multiply any quote by 0.9 and that is your payout before peripheral costs. What is not simple is the layer beneath — Connects purchased to submit proposals, withdrawal fees that differ by method, and currency conversion costs if you bill in dollars but spend elsewhere.',
+          'Treat those peripheral costs as real fees, not rounding errors. Connects typically run a few dollars per serious proposal once you bid selectively, withdrawal methods differ by several dollars, and conversion can take 1–2% of the payout. Individually small, together they shave another 1–3% off your effective rate — enough to matter on thin-margin contracts. Track them monthly against revenue so you know your true all-in cost of the platform, not just the headline 10%.',
+        ],
+      },
+      {
+        h2: 'Pricing fixed-price work without getting burned',
+        paragraphs: [
+          'Fixed-price contracts are where margins quietly die. The 10% fee is predictable, but scope is not: a two-week build becomes four, extra revisions arrive, and your effective hourly rate falls with every unpriced addition. Quote fixed-price work by estimating hours honestly, dividing the fee-inclusive amount across them, and setting a written change-order rate before kickoff. If $1,200 across 25 hours is your floor, anything beyond 25 hours is a new invoice, not a favour.',
+          'Use milestones to control cash flow and risk. Split projects so no single milestone exceeds a week or two of work, price each milestone to include the 10% deduction, and remember the client sees your rate, not your net. Re-run the numbers whenever a contract changes shape: a scope addition that looks like $200 of extra revenue is often $180 after fees — and negative if it costs six unpriced hours at a rate better spent elsewhere. Declining politely is a pricing strategy too.',
+        ],
+      },
+    ],
+    workedExample: {
+      title: 'Worked example: netting four figures from a $1,200 contract',
+      paragraphs: [
+        'Suppose you land a $1,200 fixed-price contract you expect to finish in 25 hours. The 10% service fee removes $120.00, so the payout is $1,080.00. Winning the bid cost 16 Connects at $0.15 — $2.40. Withdrawing to your bank runs $1.50, and converting dollars to your local currency takes 1.5% of $1,080.00, another $16.20.',
+        'That leaves $1,080.00 − $2.40 − $1.50 − $16.20 = $1,059.90. Across 25 hours your effective rate is $42.40 per hour, versus the $48.00 headline rate the contract appears to pay. If the client later adds one small feature costing six hours and offers $150 extra, that nets $135.00 after the fee — $22.50 per hour — and is almost certainly a decline or a requote.',
+      ],
+      calculation:
+        '$1,200.00 − $120.00 (10% service fee) = $1,080.00; − $2.40 (16 Connects) − $1.50 (withdrawal) − $16.20 (1.5% currency conversion) = $1,059.90; ÷ 25 hours = $42.40 effective hourly rate.',
+      takeaway:
+        'Bill by dividing your target net by 0.9, then subtract Connects, withdrawal and conversion costs before quoting. To net $1,000 you must bill about $1,111 — anything less fails before a single peripheral fee lands.',
+    },
+    tableCaption: '2027 Upwork fee breakdown on a $1,200 fixed-price contract',
+    tableHead: ['Fee line', 'Rate / basis', 'Example on $1,200.00'],
+    tableRows: [
+      ['Freelancer service fee', 'Flat 10% of contract value, before payout', '$120.00'],
+      ['Connects to bid', '16 × $0.15', '$2.40'],
+      ['Withdrawal fee', 'Flat, method-dependent', '$1.50'],
+      ['Currency conversion', '1.5% of payout', '$16.20'],
+      ['Net after all fees', 'Across 25 hours of work', '$1,059.90'],
+    ],
     faqs: [
       {
-        q: 'What percentage does Upwork take from freelancers?',
-        a: 'A flat 10% service fee on what you bill each client, deducted automatically. Connects for bidding and withdrawal or conversion fees are separate costs.',
+        q: 'How much do I need to bill to net $1,000?',
+        a: 'Divide your target by 0.9. The flat 10% fee is deducted before payout, so $1,000 net requires about $1,111 billed. That buffer matters on fixed-price work, where quoting $1,000 straight leaves you $100 short the moment the invoice clears.',
       },
       {
-        q: 'How do I price an Upwork job to net my target rate?',
-        a: 'Divide your target by 0.9 — to net 1,000 you must bill about 1,111. The calculator does this live: type your proposed rate and the result shows what actually lands in your account.',
+        q: 'Do Connects add much to my costs?',
+        a: 'Individually they are small — 16 Connects at $0.15 is $2.40 — but bidding on every job adds up across a month. Bid selectively on contracts you are likely to win, and treat proposal spending as a real acquisition cost when you calculate your effective hourly rate.',
       },
       {
-        q: 'Are Connects and withdrawal fees included in the 10%?',
-        a: 'No. Connects (proposal bids) and any withdrawal or currency conversion fees are separate. Add their monthly total as a fixed cost to see your complete effective rate.',
+        q: 'Does the 10% fee apply to hourly work too?',
+        a: 'Yes. The flat 10% freelancer service fee applies to both hourly bills and fixed-price milestones, deducted before the money reaches your account. There are no tiers or volume discounts in 2027, so price every quote as amount ÷ 0.9 to hit your target net.',
+      },
+      {
+        q: 'How can I protect my hourly rate on fixed-price contracts?',
+        a: 'Estimate hours honestly, price each milestone to survive the 10% fee, and set a written change-order rate before kickoff. Re-check your effective rate whenever scope grows — a $200 addition costing six hours nets roughly $22.50 per hour after fees, which is usually a decline.',
       },
     ],
   },
@@ -215,20 +460,60 @@ export const PLATFORM_ROUTES: PlatformRoute[] = [
     description:
       'Free Fiverr fee calculator. Fiverr takes 20% of every order — enter your gig price and costs to see your real take-home earnings per delivery.',
     h1: 'Fiverr Fee Calculator (20% Commission)',
-    guide:
-      'Fiverr\'s fee is the bluntest in freelancing: a flat 20% of every order, whatever its size. On a 100 gig you keep 80; on a 1,000 project you keep 800. The rate does not improve with volume, which makes it the single most important number in every Fiverr pricing decision. Layer on the buyer-side expenses you may absorb — revision rounds, rush delivery without a surcharge, order cancellations that return funds — plus withdrawal and currency conversion fees, and your effective take-home can slip below 70% of what buyers pay. Fiverr sellers who thrive price against the 20% from the start: if you want to earn 400 for a delivery, the gig must be listed at 500, and every extra revision or faster timeline should carry its own premium. Use the calculator below before you create or edit a gig — enter your listed price with 20% as the fee, and watch what actually reaches you. Then compare it against your hourly target; if the math only works at full speed with zero revisions, the price is wrong, not the workload.',
+    intro:
+      "Fiverr takes a flat 20% of every order, and in 2027 that still hasn't budged. Sell a $5 gig or a $5,000 package, hit Level 2 or Top Rated status — the platform keeps exactly one-fifth and pays you the rest. There's no volume discount, no tier that improves your rate, and nothing to negotiate. What you control is pricing: if you want $400 in hand, list the gig at $500, because dividing your target by 0.8 is where the math starts. Add premiums for extra revisions and rush delivery, remember withdrawal and currency conversion fees come out separately, and the calculator below handles the rest.",
+    sections: [
+      {
+        h2: 'The 20% is flat, so price backwards from your target',
+        paragraphs: [
+          'Because the fee is a flat 20% of the order value, your net is always the listed price times 0.8 — no exceptions for order size, seller level, or years on the platform. A $500 order pays $400; a $1,000 order pays $800; the rate never improves. That means the practical move is pricing backwards: decide what the work is worth to you, divide by 0.8, and round to a clean price point. Want $240 net? List at $300. Want $800? List at $1,000.',
+          'Buyers rarely compare gigs on exact figures, so rounding up to $295, $495, or $995 costs you little and recovers real money at scale. What you should avoid is absorbing the fee mentally — plenty of freelancers quote a rate as if it were a freelance direct client, then discover 20% vanished. Treat 0.8 as the multiplier on every gig price you write, including custom offers and gig extras.',
+        ],
+      },
+      {
+        h2: 'Premiums, withdrawals, and the costs after the 20%',
+        paragraphs: [
+          "The 20% isn't the whole story. Fiverr's withdrawal fees — a few dollars per payout depending on the method — and currency conversion charges come out of your side separately, which typically eats another 1–3% on smaller payouts. Batch your withdrawals instead of cashing out after every order, and pick the payout method with the lowest total cost for your country, not just the fastest one.",
+          "Scope creep is the other silent margin killer. Since your rate can't improve with volume, protect it with premiums: include one or two revision rounds in the base price, then charge a defined fee for each additional round, and price rush delivery at 25–50% above standard. Every extra hour you give away is 20% cheaper to absorb than it would be on your own terms — that's the wrong direction.",
+        ],
+      },
+    ],
+    workedExample: {
+      title: 'Worked example: a $500 brand identity order',
+      paragraphs: [
+        "You sell a brand identity package listed at $500 and want a $400 payout. Fiverr's flat 20% takes $100 immediately, leaving $400 in your cleared earnings. The buyer adds one extra revision round, which you've priced as a $60 gig extra — Fiverr keeps $12 of that too, so the revision nets you $48, not $60.",
+        "At month's end you withdraw $448 by bank transfer, paying a $3 withdrawal fee, and your bank applies roughly 1.5% conversion on the amount, about $7. Your final in-hand total lands near $438 — an effective take of roughly 87.6% on the $500 the buyer paid, before taxes.",
+      ],
+      calculation:
+        'Order $500 → Fiverr fee 20% = $100 → net $400. Extra revision $60 → fee $12 → net $48. Withdrawal fee $3. Conversion ≈ 1.5% of $448 ≈ $7. Final payout: $400 + $48 − $3 − $7 = $438.',
+      takeaway:
+        'Price every gig at target ÷ 0.8, charge separately for extra revisions, and budget roughly 2% more for withdrawal and conversion — so a "$500 order" is really a ~$438 order.',
+    },
+    tableCaption: '2027 Fiverr fee breakdown: what a flat 20% means at different order sizes',
+    tableHead: ['Order value', 'Fiverr fee (20%)', 'You keep', 'Note'],
+    tableRows: [
+      ['$100', '$20', '$80', 'Small gigs lose the most proportionally after withdrawal fees'],
+      ['$250', '$50', '$200', 'Custom offers follow the same flat rate'],
+      ['$500', '$100', '$400', 'Typical mid-tier package price'],
+      ['$1,000', '$200', '$800', 'No volume discount — the rate stays at 20%'],
+      ['Withdrawal', '$1–$3 per payout', '—', 'Plus ~1–2% currency conversion, depending on method'],
+    ],
     faqs: [
       {
-        q: 'How much does Fiverr take from sellers?',
-        a: 'A flat 20% of every order, regardless of gig price or seller level. A 500 order pays you 400 after Fiverr\'s cut.',
+        q: "Does Fiverr's fee go down if I sell more or reach a higher seller level?",
+        a: "No. The 20% commission is flat on every order regardless of size, seller level, or tenure. Some platforms tier their rates; Fiverr doesn't. The only lever you truly control is your listed price, so always divide your target payout by 0.8 rather than hoping volume improves your rate.",
       },
       {
-        q: 'Does the 20% fee change with seller level?',
-        a: 'No. Unlike older tiered structures, today\'s Fiverr takes 20% from every transaction whether you are a new or top-rated seller.',
+        q: 'How do I set a price to net a specific amount?',
+        a: 'Divide your target by 0.8. To net $400, list at $500. To net $960, list at $1,200. Then round to a clean price point like $495 or $1,195 — buyers rarely compare exact figures, and rounding up recovers real money across dozens of orders.',
       },
       {
-        q: 'What other Fiverr costs should I plan for?',
-        a: 'Withdrawal and currency conversion fees, optional promoted gigs spending, and refunded work on cancellations. Factor them in as fixed or percentage costs to see your true effective rate.',
+        q: 'Are withdrawal and currency conversion fees included in the 20%?',
+        a: 'No. The 20% comes off each order first. Withdrawal fees (typically $1–$3 depending on method) and currency conversion charges apply when you move money out, usually costing another 1–3%. Batch withdrawals monthly and compare payout methods to keep that overhead minimal.',
+      },
+      {
+        q: 'Should I charge extra for revisions and rush delivery?',
+        a: "Yes. Include one or two revision rounds in the base price, then charge a defined fee per additional round — remember Fiverr takes 20% of that too. Price rush delivery at a 25–50% premium. Free unlimited revisions are the fastest way to erode a margin that's already down 20%.",
       },
     ],
   },
@@ -240,20 +525,60 @@ export const PLATFORM_ROUTES: PlatformRoute[] = [
     description:
       'Free Daraz profit calculator. Daraz commission runs about 12% per sale plus COD handling — enter your price and costs to see your real net profit per order.',
     h1: 'Daraz Profit Calculator (12% Commission)',
-    guide:
-      'Daraz is South Asia\'s largest marketplace, and its economics reward sellers who count carefully. The commission varies by category but sits around 12% for most — yet that is only the platform\'s slice. Daraz charges payment processing on top, and because a large share of orders are cash on delivery, sellers carry COD handling fees, longer settlement cycles that strain working capital, and return-to-seller rates that are materially higher than prepaid orders. Add campaign participation — the big 11.11 and 12.12 sales demand discounts on top of commissions — and shipping subsidies, and your effective cost per order can approach 20% before you have counted the product itself. The winning approach is to run prepaid and COD orders through the calculator separately, because their economics genuinely differ: put 12% as the commission, add your COD handling as a per-order cost, and compare the margin for each order type. If a product only survives at full price on prepaid, it needs a higher list price or a lighter bundle before you scale its inventory.',
+    intro:
+      "Daraz is South Asia's largest marketplace, and its fee structure punishes sellers who only read the headline commission. Yes, the commission sits around 12% and varies by category — but that's rarely where your margin dies. Heavy cash-on-delivery share means COD handling fees, settlement cycles that stretch for weeks, and return-to-seller rates well above prepaid channels. Add the deep discounts 11.11 and 12.12 campaigns demand, plus payment processing, and your effective cost per order can approach 20% — closer to double the commission you budgeted. The calculator below, and the worked example in rupees, shows where every rupee actually goes.",
+    sections: [
+      {
+        h2: 'The commission is 12% — the effective cost is closer to 20%',
+        paragraphs: [
+          "Start with the commission: roughly 12% of the order value, shifting a few points either way depending on your category. Payment processing sits on top, and if the order is cash on delivery — still the majority of Daraz orders in Pakistan and Bangladesh — you're also carrying a COD handling fee per order. None of these lines is huge alone. Stacked, they routinely push a '12% platform' into 15–17% territory before you've spent a rupee on product or shipping.",
+          "Campaigns widen the gap further. 11.11 and 12.12 expect meaningful extra discounts on top of your everyday price, and those discounts come out of your settlement, not Daraz's pocket. A seller who prices for a normal month and joins a mega campaign without reworking the numbers often discovers the order shipped at a loss. Model campaign pricing in advance: commission, processing, COD fee, and the discount, all together.",
+        ],
+      },
+      {
+        h2: 'COD, returns, and why your working capital needs its own plan',
+        paragraphs: [
+          "Cash on delivery changes the economics beyond fees. Settlement on COD orders takes longer than prepaid, which ties up your cash exactly when bestsellers need restocking. Return-to-seller rates run meaningfully higher than prepaid because buyers can refuse at the door, and every refused parcel hands you return logistics costs on stock that's now back in your warehouse unsold. Track your RTS rate by SKU monthly — a product returning 15% of the time needs a very different price than one returning 3%.",
+          "The cleanest fix is separation: run prepaid and COD as distinct lines in your books with their own fees, settlement timelines, and return rates, and let the numbers decide which products earn COD listing at all. Use Daraz's own campaigns to shift buyers toward prepaid where you can — wallet discounts and prepaid-only bundles cost less than the COD fees and returns they replace.",
+        ],
+      },
+    ],
+    workedExample: {
+      title: 'Worked example: a Rs 15,000 order during 11.11',
+      paragraphs: [
+        'Your kitchen appliance normally lists at Rs 15,000. For 11.11, Daraz requires an extra 5% campaign discount, which reduces your settlement value to Rs 14,250 on an order the customer still perceives as Rs 15,000 of value. The commission applies to the discounted settlement amount, not the sticker price.',
+        'On the Rs 14,250 settlement: 12% commission takes Rs 1,710 and 2% payment processing takes Rs 285. The order ships cash on delivery, adding a Rs 150 COD handling fee. Total platform-side cost is Rs 2,145 — 14.3% of the Rs 15,000 campaign price, before your product cost of Rs 9,000 and shipping, which leaves roughly Rs 2,600 of gross margin on a best-case, non-returned order.',
+      ],
+      calculation:
+        'List price Rs 15,000 → 11.11 discount 5% = Rs 750 → settlement Rs 14,250. Commission 12% × 14,250 = Rs 1,710. Payment processing 2% × 14,250 = Rs 285. COD handling = Rs 150. Total fees: Rs 1,710 + Rs 285 + Rs 150 = Rs 2,145 (14.3% of Rs 15,000). Margin: 14,250 − 2,145 − 9,000 = Rs 3,105 before shipping and returns.',
+      takeaway:
+        'On COD orders with a campaign discount, your real platform cost (fees plus the markdown) reaches Rs 2,895 — over 19% of the list price — so price campaigns from the settlement figure, never the sticker price, and keep a returns buffer.',
+    },
+    tableCaption: '2027 Daraz fee breakdown: what a Rs 15,000 COD order really costs you',
+    tableHead: ['Fee line', 'Rate / basis', 'On a Rs 15,000 order', 'Note'],
+    tableRows: [
+      ['Commission', '~12% of settlement (varies by category)', 'Rs 1,710', 'Applied to the discounted campaign settlement of Rs 14,250'],
+      ['Payment processing', '~2% of settlement', 'Rs 285', 'Charged on top of commission'],
+      ['COD handling fee', 'Flat per COD order', 'Rs 150', 'Applies only to cash-on-delivery parcels'],
+      ['11.11 campaign discount', '~5% off list price', 'Rs 750', "Comes out of your settlement, not Daraz's margin"],
+      ['Total platform-side cost', 'Fees + discount', 'Rs 2,895', '~19% effective — before returns and shipping'],
+    ],
     faqs: [
       {
-        q: 'What commission does Daraz charge sellers?',
-        a: 'Roughly 12% in most categories, varying slightly by product type and campaign. Payment processing and COD handling fees are charged separately on top.',
+        q: "Is Daraz's commission exactly 12% on every product?",
+        a: 'No — 12% is a typical midpoint, but the actual rate varies by category, and Daraz adjusts commission tables periodically. Check the current commission schedule for your specific category before pricing, and remember commission applies to the settlement value after any campaign discount, not your original list price.',
       },
       {
-        q: 'Why are COD orders less profitable on Daraz?',
-        a: 'COD adds handling fees, delays settlement by weeks, and returns more often than prepaid. Calculate each order type separately — many products are profitable prepaid but marginal on COD.',
+        q: 'Why is cash on delivery more expensive than prepaid for me as a seller?',
+        a: "Three reasons: a COD handling fee per order, settlement cycles that take longer and tie up working capital, and return-to-seller rates significantly higher than prepaid because buyers can refuse at the door. Run COD and prepaid as separate P&L lines and you'll usually find COD orders need higher prices to earn the same margin.",
       },
       {
-        q: 'Should I join Daraz campaign sales like 11.11?',
-        a: 'Campaigns drive volume but demand extra discounts on top of commissions. Run your campaign price through this calculator first — join only if the discounted margin still clears your floor.',
+        q: 'How much should I budget for 11.11 and 12.12 campaigns?',
+        a: 'Budget the required discount plus your full fee stack — often 17–20% of list price combined. Mega campaigns demand deeper markdowns than everyday promotions, and they stack on normal commission and processing. Model the settlement amount first; if margin after product cost and shipping turns negative, choose a smaller campaign or adjust the range you enroll.',
+      },
+      {
+        q: "What's a realistic all-in cost per order on Daraz?",
+        a: 'Plan for 15% on straightforward prepaid orders and 19–20% on COD orders during campaign periods, once commission, processing, COD fees, and discounts are combined. Add a returns buffer based on your own RTS rate — anything from 3% to 15% of orders depending on category and how well your listings set expectations.',
       },
     ],
   },
