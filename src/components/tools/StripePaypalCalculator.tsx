@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Download, Copy, ArrowLeftRight, RotateCcw } from 'lucide-react';
 import { Card } from '@/components/Card';
-import { NumField, num } from './NumField';
+import { NumField, num, fmt } from './NumField';
 import { AdvisoryNote } from './AdvisoryNote';
 import { formatMoney } from '@/lib/format';
 import { useApp } from '@/context/AppContext';
