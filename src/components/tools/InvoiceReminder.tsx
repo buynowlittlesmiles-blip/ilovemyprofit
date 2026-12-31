@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Eraser, Download, MessageCircle, Copy, Check, Clock, AlertCircle, CalendarClock, RefreshCw } from 'lucide-react';
+import { Sparkles, Eraser, Download, MessageCircle, Copy, Check, Clock, AlertCircle, CalendarClock, RefreshCw, ImagePlus, Trash2 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Card } from '@/components/Card';
 import { NumField, num } from './NumField';
 import { AdvisoryNote } from './AdvisoryNote';
 import { formatMoney, todayISO, formatDate } from '@/lib/format';
+import { loadBrandProfile, saveBrandProfile, clearBrandLogo, processLogoImage, type BrandProfile } from '@/lib/brandProfile';
 import { generateInvoicePdf, type InvoiceReportData } from '@/lib/pdfInvoice';
 import { TEMPLATES, formatDayTxt, type FeeMode, type Stage } from '@/lib/reminderTemplates';
 import { downloadPdf, sharePdfFile, type PdfDownloadResult } from '@/lib/pdfShare';
@@ -42,7 +43,56 @@ export function InvoiceReminder({
   const { currency, addRecent } = useApp();
   const { showToast } = useToast();
   const [clientName, setClientName] = useState(presetSample ? 'Acme Trading Co.' : '');
-  const [senderName, setSenderName] = useState('');
+  const [brand, setBrand] = useState<BrandProfile>(() => loadBrandProfile());
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const [processingLogo, setProcessingLogo] = useState(false);
+  const senderName = brand.businessName;
+
+  const updateBrand = (patch: Partial<BrandProfile>) => {
+    setBrand((b) => {
+      const next = { ...b, ...patch };
+      saveBrandProfile(next);
+      return next;
+    });
+  };
+
+  const handleLogoFile = async (file: File) => {
+    setProcessingLogo(true);
+    try {
+      const { processed, raw } = await processLogoImage(file, brand.removeBg);
+      updateBrand({ logoDataUrl: processed, rawLogoDataUrl: raw });
+      showToast('Logo added and fitted for your PDF.', 'success');
+    } catch (err) {
+      showToast((err as Error).message || 'Could not process that image.', 'info');
+    } finally {
+      setProcessingLogo(false);
+    }
+  };
+
+  const toggleRemoveBg = (removeBg: boolean) => {
+    updateBrand({ removeBg });
+    if (!brand.rawLogoDataUrl) return;
+    setProcessingLogo(true);
+    (async () => {
+      try {
+        const raw = brand.rawLogoDataUrl;
+        if (!raw) return;
+        const blob = await (await fetch(raw)).blob();
+        const { processed } = await processLogoImage(new File([blob], 'logo.png', { type: blob.type || 'image/png' }), removeBg);
+        updateBrand({ logoDataUrl: processed });
+      } catch {
+        showToast('Could not re-process the logo.', 'info');
+      } finally {
+        setProcessingLogo(false);
+      }
+    })();
+  };
+
+  const handleRemoveLogo = () => {
+    setBrand((b) => clearBrandLogo(b));
+    if (logoInputRef.current) logoInputRef.current.value = '';
+  };
+
   const [amount, setAmount] = useState(presetSample ? '45000' : '');
   const [dueDate, setDueDate] = useState(() => {
     if (!presetSample) return '';
@@ -85,7 +135,6 @@ export function InvoiceReminder({
 
   const clearAll = () => {
     setClientName('');
-    setSenderName('');
     setAmount('');
     setDueDate('');
     setLateFeePct('0');
@@ -307,17 +356,74 @@ export function InvoiceReminder({
             />
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="inv-sender" className="text-sm font-medium text-ink">
-              Your Name / Business Name <span className="text-xs font-normal text-muted">(optional)</span>
-            </label>
+          <div className="rounded-xl border border-line bg-white/60 p-4">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
+              Your Branding <span className="font-normal normal-case">(Optional — shown at top of PDF)</span>
+            </p>
+            <div className="flex items-start gap-3">
+              <div className="flex h-[72px] w-[132px] shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-line bg-white">
+                {brand.logoDataUrl ? (
+                  <img src={brand.logoDataUrl} alt="Your logo preview" className="max-h-[60px] max-w-[116px] object-contain" />
+                ) : (
+                  <ImagePlus size={20} className="text-muted/50" aria-hidden="true" />
+                )}
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => logoInputRef.current?.click()}
+                    disabled={processingLogo}
+                    className="flex items-center gap-1.5 rounded-lg border border-line bg-app px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
+                  >
+                    <ImagePlus size={13} aria-hidden="true" />
+                    {processingLogo ? 'Processing…' : brand.logoDataUrl ? 'Replace Logo' : 'Upload Logo'}
+                  </button>
+                  {brand.logoDataUrl && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveLogo}
+                      className="flex items-center gap-1.5 rounded-lg border border-line bg-app px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-red-400 hover:text-red-500"
+                    >
+                      <Trash2 size={13} aria-hidden="true" />
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <label className="flex items-center gap-2 text-xs font-medium text-muted">
+                  <input
+                    type="checkbox"
+                    checked={brand.removeBg}
+                    onChange={(e) => toggleRemoveBg(e.target.checked)}
+                    className="h-4 w-4 accent-[color:var(--color-accent,#059669)]"
+                  />
+                  Auto-Remove Background
+                </label>
+                <p className="text-[11px] leading-snug text-muted">PNG, JPG, WebP · Any size · Processed privately in your browser</p>
+              </div>
+            </div>
+            <div className="mt-3 flex flex-col gap-1.5">
+              <label htmlFor="inv-brand-name" className="text-sm font-medium text-ink">
+                Your Business / Freelancer Name <span className="text-xs font-normal text-muted">(optional)</span>
+              </label>
+              <input
+                id="inv-brand-name"
+                type="text"
+                value={brand.businessName}
+                onChange={(e) => updateBrand({ businessName: e.target.value })}
+                placeholder="e.g. Mohsin Traders"
+                className="rounded-xl border border-line bg-app px-3.5 py-2.5 text-sm font-semibold text-ink outline-none transition-colors duration-200 placeholder:font-normal placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20"
+              />
+            </div>
             <input
-              id="inv-sender"
-              type="text"
-              value={senderName}
-              onChange={(e) => setSenderName(e.target.value)}
-              placeholder="e.g. Mohsin Traders"
-              className="rounded-xl border border-line bg-app px-3.5 py-2.5 text-sm font-semibold text-ink outline-none transition-colors duration-200 placeholder:font-normal placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20"
+              ref={logoInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void handleLogoFile(file);
+              }}
             />
           </div>
 
