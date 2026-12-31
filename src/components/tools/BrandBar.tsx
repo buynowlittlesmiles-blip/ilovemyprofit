@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
-import { loadBrandProfile, saveBrandProfile, clearBrandLogo, processLogoImage, type BrandProfile } from '@/lib/brandProfile';
+import { loadBrandProfile, saveBrandProfile, clearBrandLogo, processLogoImage, validateLogoFile, type BrandProfile } from '@/lib/brandProfile';
 import { useToast } from '@/components/Toast';
 
 /**
@@ -27,10 +27,19 @@ export function BrandBar({ brand, updateBrand }: { brand: BrandProfile; updateBr
   const { showToast } = useToast();
 
   const handleFile = async (file: File) => {
+    try {
+      validateLogoFile(file);
+    } catch (err) {
+      showToast((err as Error).message, 'info');
+      return;
+    }
     setProcessing(true);
     try {
-      const { processed, raw } = await processLogoImage(file, brand.removeBg);
-      updateBrand({ logoDataUrl: processed, rawLogoDataUrl: raw });
+      const raw = await fileToDataUrl(file);
+      // Default on upload: keep the original backdrop so white text inside
+      // colored badges stays visible on white PDF paper.
+      const processed = await processLogoImage(raw, false);
+      updateBrand({ logoDataUrl: processed, rawLogoDataUrl: raw, removeBg: false });
       showToast('Logo added — it will appear at the top of your PDF.', 'success');
     } catch (err) {
       showToast((err as Error).message || 'Could not process that image.', 'info');
@@ -40,19 +49,18 @@ export function BrandBar({ brand, updateBrand }: { brand: BrandProfile; updateBr
   };
 
   const toggleRemoveBg = async (removeBg: boolean) => {
-    updateBrand({ removeBg });
     const raw = brand.rawLogoDataUrl;
-    if (!raw) return;
+    if (!raw) {
+      updateBrand({ removeBg });
+      return;
+    }
     setProcessing(true);
     try {
-      const blob = await (await fetch(raw)).blob();
-      const { processed } = await processLogoImage(
-        new File([blob], 'logo.png', { type: blob.type || 'image/png' }),
-        removeBg
-      );
-      updateBrand({ logoDataUrl: processed });
+      const processed = await processLogoImage(raw, removeBg);
+      updateBrand({ logoDataUrl: processed, removeBg });
     } catch {
       showToast('Could not re-process the logo.', 'info');
+      updateBrand({ removeBg: !removeBg });
     } finally {
       setProcessing(false);
     }
@@ -99,11 +107,12 @@ export function BrandBar({ brand, updateBrand }: { brand: BrandProfile; updateBr
           <X size={14} aria-hidden="true" />
         </button>
       )}
-      <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-[11px] font-medium text-muted" title="Remove background locally in your browser">
+      <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-[11px] font-medium text-muted" title="Remove the outer backdrop locally in your browser">
         <input
           type="checkbox"
           checked={brand.removeBg}
           onChange={(e) => void toggleRemoveBg(e.target.checked)}
+          disabled={processing || !brand.rawLogoDataUrl}
           className="h-3.5 w-3.5 accent-[#059669]"
         />
         Remove BG
@@ -118,4 +127,13 @@ export function BrandBar({ brand, updateBrand }: { brand: BrandProfile; updateBr
       />
     </div>
   );
+}
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error('Could not read the selected file.'));
+    reader.readAsDataURL(file);
+  });
 }

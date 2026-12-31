@@ -15,7 +15,7 @@ export interface BrandProfile {
 const EMPTY_PROFILE: BrandProfile = {
   logoDataUrl: null,
   rawLogoDataUrl: null,
-  removeBg: true,
+  removeBg: false,
   businessName: '',
   email: '',
 };
@@ -28,7 +28,7 @@ export function loadBrandProfile(): BrandProfile {
     return {
       logoDataUrl: typeof parsed.logoDataUrl === 'string' ? parsed.logoDataUrl : null,
       rawLogoDataUrl: typeof parsed.rawLogoDataUrl === 'string' ? parsed.rawLogoDataUrl : null,
-      removeBg: typeof parsed.removeBg === 'boolean' ? parsed.removeBg : true,
+      removeBg: typeof parsed.removeBg === 'boolean' ? parsed.removeBg : false,
       businessName: typeof parsed.businessName === 'string' ? parsed.businessName : '',
       email: typeof parsed.email === 'string' ? parsed.email : '',
     };
@@ -49,29 +49,21 @@ export function clearBrandLogo(profile: BrandProfile): BrandProfile {
   return { ...profile, logoDataUrl: null, rawLogoDataUrl: null };
 }
 
-export async function processLogoImage(
-  file: File,
-  removeBg = true
-): Promise<{ processed: string; raw: string }> {
+export function validateLogoFile(file: File): void {
   if (file.size > MAX_FILE_BYTES) {
     throw new Error('Logo must be 5 MB or smaller.');
   }
   if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) {
     throw new Error('Please upload a PNG, JPG, or WebP image.');
   }
-
-  const raw = await fileToDataUrl(file);
-  const img = await loadImage(raw);
-  return { processed: removeBgAndFit(img, removeBg), raw };
 }
 
-function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(new Error('Could not read the selected file.'));
-    reader.readAsDataURL(file);
-  });
+/** Processes the untouched raw data URL already stored in the brand profile.
+ *  Returns the PDF-ready PNG data URL (background optionally removed, trimmed,
+ *  fitted within 320×100 at 2x DPI). */
+export async function processLogoImage(rawDataUrl: string, removeBg: boolean): Promise<string> {
+  const img = await loadImage(rawDataUrl);
+  return renderProcessed(img, removeBg);
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -83,11 +75,11 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Samples border pixels for the dominant background color, clears the whole
- *  connected outer region (multi-seed flood fill with generous tolerance, so
- *  anti-aliased JPEG edges don't stop the fill), feathers boundary alpha,
- *  trims transparent margins, and scales to fit 320×100 at 2x DPI. */
-function removeBgAndFit(img: HTMLImageElement, removeBg: boolean): string {
+/** Samples the 4 corner 4×4 pixel blocks to get the background color, then
+ *  BFS flood-fills from every outer border pixel within RGB distance 65 of
+ *  that color (alpha → 0), feathers the 65–82 band for anti-aliased edges,
+ *  and never touches interior shapes — only border-connected background. */
+function renderProcessed(img: HTMLImageElement, removeBg: boolean): string {
   const w = img.naturalWidth;
   const h = img.naturalHeight;
   const canvas = document.createElement('canvas');
@@ -101,47 +93,44 @@ function removeBgAndFit(img: HTMLImageElement, removeBg: boolean): string {
   const data = imageData.data;
 
   if (removeBg) {
-    const bg = dominantBorderColor(data, w, h);
-    borderFloodFill(data, w, h, bg);
-    clearCornerRemnants(data, w, h, bg);
-    featherEdges(data, w, h);
+    const bg = cornerBackground(data, w, h);
+    if (bg) {
+      borderFloodFill(data, w, h, bg);
+      featherBand(data, w, h, bg);
+    }
   }
 
   return scaleToFitted(canvas, trimBox(data, w, h));
 }
 
-/** Most common quantized color along the outer border rows/columns. */
-function dominantBorderColor(data: Uint8ClampedArray, w: number, h: number): [number, number, number] {
-  const counts = new Map<number, number>();
-  const sample = (x: number, y: number) => {
-    const p = (y * w + x) * 4;
-    if (data[p + 3] < 8) return;
-    const key = ((data[p] >> 3) << 10) | ((data[p + 1] >> 3) << 5) | (data[p + 2] >> 3);
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  };
-  for (let x = 0; x < w; x++) {
-    sample(x, 0);
-    sample(x, h - 1);
-  }
-  for (let y = 0; y < h; y++) {
-    sample(0, y);
-    sample(w - 1, y);
-  }
-  let bestKey = -1;
-  let bestCount = -1;
-  counts.forEach((count, key) => {
-    if (count > bestCount) {
-      bestCount = count;
-      bestKey = key;
-    }
-  });
-  if (bestKey < 0) return [255, 255, 255];
-  // Decode the 5-5-5 quantized key back to an RGB midpoint.
-  return [
-    (((bestKey >> 10) & 31) << 3) + 4,
-    (((bestKey >> 5) & 31) << 3) + 4,
-    ((bestKey & 31) << 3) + 4,
+/** Average color of the 4 corner 4×4 blocks, or null when corners are already
+ *  transparent (nothing to remove). */
+function cornerBackground(data: Uint8ClampedArray, w: number, h: number): [number, number, number] | null {
+  const S = 4;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let n = 0;
+  const blocks: Array<[number, number]> = [
+    [0, 0],
+    [Math.max(0, w - S), 0],
+    [0, Math.max(0, h - S)],
+    [Math.max(0, w - S), Math.max(0, h - S)],
   ];
+  for (const [bx, by] of blocks) {
+    for (let y = by; y < by + S && y < h; y++) {
+      for (let x = bx; x < bx + S && x < w; x++) {
+        const p = (y * w + x) * 4;
+        if (data[p + 3] < 8) continue;
+        r += data[p];
+        g += data[p + 1];
+        b += data[p + 2];
+        n++;
+      }
+    }
+  }
+  if (n === 0) return null;
+  return [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
 }
 
 function dist2(r: number, g: number, b: number, bg: [number, number, number]): number {
@@ -151,11 +140,11 @@ function dist2(r: number, g: number, b: number, bg: [number, number, number]): n
   return dr * dr + dg * dg + db * db;
 }
 
-/** Flood-fills from every border pixel whose color is within 55 RGB distance
- *  of the background; clearing propagates through connected same-color pixels
- *  so dark navy/black and JPEG-noise backgrounds are removed fully. */
+/** Multi-seed BFS from every border pixel within RGB distance 65 of the
+ *  background color. Only border-connected pixels are cleared, so white or
+ *  background-colored shapes inside the logo stay intact. */
 function borderFloodFill(data: Uint8ClampedArray, w: number, h: number, bg: [number, number, number]): void {
-  const CLEAR_DIST2 = 55 * 55;
+  const CLEAR_DIST2 = 65 * 65;
   const visited = new Uint8Array(w * h);
   const queue: number[] = [];
   const push = (i: number) => {
@@ -189,56 +178,32 @@ function borderFloodFill(data: Uint8ClampedArray, w: number, h: number, bg: [num
   }
 }
 
-/** Corner specks left outside the central content box that are near the
- *  background (or near pure black/white) are cleared even if the flood fill
- *  was cut off by an anti-aliased seam. */
-function clearCornerRemnants(data: Uint8ClampedArray, w: number, h: number, bg: [number, number, number]): void {
-  const REMNANT_DIST2 = 42 * 42;
-  // Central bounding box of opaque pixels; anything outside it is "edge".
-  let minX = w, minY = h, maxX = -1, maxY = -1;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      if (data[(y * w + x) * 4 + 3] > 8) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-      }
-    }
-  }
-  if (maxX < 0) return;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      if (x >= minX && x <= maxX && y >= minY && y <= maxY) continue;
-      const i = y * w + x;
-      const p = i * 4;
-      if (data[p + 3] === 0) continue;
-      const d = dist2(data[p], data[p + 1], data[p + 2], bg);
-      const nearBg = d < REMNANT_DIST2;
-      const nearBlack = dist2(data[p], data[p + 1], data[p + 2], [0, 0, 0]) < REMNANT_DIST2;
-      const nearWhite = dist2(data[p], data[p + 1], data[p + 2], [255, 255, 255]) < REMNANT_DIST2;
-      if (nearBg || nearBlack || nearWhite) data[p + 3] = 0;
-    }
-  }
-}
-
-/** Pixels adjacent to transparency get softened alpha for smooth PDF edges. */
-function featherEdges(data: Uint8ClampedArray, w: number, h: number): void {
+/** Pixels in the 65–82 distance band that touch cleared area get a graded
+ *  alpha (65 → fully transparent, 82 → fully opaque) so edges look smooth. */
+function featherBand(data: Uint8ClampedArray, w: number, h: number, bg: [number, number, number]): void {
+  const NEAR = 65;
+  const FAR = 82;
+  const alphas: number[] = new Array(w * h).fill(-1);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = y * w + x;
       const p = i * 4;
       if (data[p + 3] === 0) continue;
-      let transparentNeighbors = 0;
-      if (x > 0 && data[(i - 1) * 4 + 3] === 0) transparentNeighbors++;
-      if (x < w - 1 && data[(i + 1) * 4 + 3] === 0) transparentNeighbors++;
-      if (y > 0 && data[(i - w) * 4 + 3] === 0) transparentNeighbors++;
-      if (y < h - 1 && data[(i + w) * 4 + 3] === 0) transparentNeighbors++;
-      if (transparentNeighbors > 0) {
-        data[p + 3] = Math.round(data[p + 3] * (1 - transparentNeighbors * 0.18));
+      const touchesCleared =
+        (x > 0 && data[(i - 1) * 4 + 3] === 0) ||
+        (x < w - 1 && data[(i + 1) * 4 + 3] === 0) ||
+        (y > 0 && data[(i - w) * 4 + 3] === 0) ||
+        (y < h - 1 && data[(i + w) * 4 + 3] === 0);
+      if (!touchesCleared) continue;
+      const d = Math.sqrt(dist2(data[p], data[p + 1], data[p + 2], bg));
+      if (d >= NEAR && d < FAR) {
+        alphas[i] = Math.round(255 * ((FAR - d) / (FAR - NEAR)));
       }
     }
   }
+  alphas.forEach((a, i) => {
+    if (a >= 0) data[i * 4 + 3] = a;
+  });
 }
 
 function trimBox(data: Uint8ClampedArray, w: number, h: number) {

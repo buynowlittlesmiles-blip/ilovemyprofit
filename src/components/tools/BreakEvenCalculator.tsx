@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Eraser, Download, MessageCircle, Target, CalendarDays, Wallet } from 'lucide-react';
+import { Sparkles, Eraser, Download, MessageCircle, Target, CalendarDays, Wallet, FileText } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Card } from '@/components/Card';
 import { AnimatedNumber } from '@/components/AnimatedNumber';
@@ -11,6 +11,7 @@ import { generateBreakEvenPdf, type BreakEvenReportData } from '@/lib/pdfBreakEv
 import { downloadPdf, sharePdfFile, type PdfDownloadResult } from '@/lib/pdfShare';
 import { brandFileName } from '@/lib/pdfBrand';
 import { BrandBar, useBrandProfile } from './BrandBar';
+import { PdfPreviewModal } from './PdfPreviewModal';
 import { useToast } from '@/components/Toast';
 import { PdfDeliveryNotice } from './PdfDeliveryNotice';
 import { jsPDF } from 'jspdf';
@@ -105,10 +106,15 @@ export function BreakEvenCalculator({
 
   const handlePdf = () => {
     const doc = buildDoc();
+    setPreviewDoc(doc);
+  };
+
+  const handleDownloadFromPreview = () => {
+    const doc = buildDoc();
     const result = downloadPdf(doc, brandFileName('BreakEven-Report'));
     setDownload(result);
     setNotice('PDF download started. If it did not appear, use the link below.');
-    showToast('Your PDF report is downloading now.', 'success');
+    setPreviewDoc(null);
   };
 
   const handleWhatsApp = async () => {
@@ -127,6 +133,7 @@ export function BreakEvenCalculator({
   };
 
   const { brand, updateBrand } = useBrandProfile();
+  const [previewDoc, setPreviewDoc] = useState<jsPDF | null>(null);
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -253,6 +260,15 @@ export function BreakEvenCalculator({
             whileTap={{ scale: 0.97 }}
             type="button"
             onClick={handlePdf}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-app px-4 py-3 text-sm font-semibold text-ink transition-all duration-200 hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <FileText size={16} aria-hidden="true" />
+            Preview / Download PDF
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            type="button"
+            onClick={handlePdf}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Download size={16} aria-hidden="true" />
@@ -277,6 +293,14 @@ export function BreakEvenCalculator({
           />
         )}
       </Card>
+
+      {previewDoc && (
+        <PdfPreviewModal
+          doc={previewDoc}
+          filename={brandFileName('BreakEven-Report')}
+          onClose={() => setPreviewDoc(null)}
+        />
+      )}
     </div>
   );
 }
