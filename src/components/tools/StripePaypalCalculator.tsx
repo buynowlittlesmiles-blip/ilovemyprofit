@@ -7,7 +7,8 @@ import { AdvisoryNote } from './AdvisoryNote';
 import { formatMoney } from '@/lib/format';
 import { useApp } from '@/context/AppContext';
 import { useToast } from '@/components/Toast';
-import { buildPdf, summaryTable, sectionHeading } from '@/lib/pdfBrand';
+import { buildPdf, summaryTable, sectionHeading, brandFileName } from '@/lib/pdfBrand';
+import { BrandBar, useBrandProfile } from './BrandBar';
 import { downloadPdf } from '@/lib/pdfShare';
 import { jsPDF } from 'jspdf';
 
@@ -105,14 +106,20 @@ export function StripePaypalCalculator() {
       ]);
       return { y };
     });
-    downloadPdf(doc, 'iLoveMyProfit-Report.pdf');
+    downloadPdf(doc, brandFileName('Report'));
     showToast('Your PDF report is downloading now.', 'success');
   };
+
+  const { brand, updateBrand } = useBrandProfile();
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <Card as="section" ariaLabel="Stripe and PayPal fee calculator inputs" className="flex flex-col p-5 sm:p-6">
         <h2 className="mb-4 text-base font-bold text-ink">Your Numbers</h2>
+
+        <div className="mb-4">
+          <BrandBar brand={brand} updateBrand={updateBrand} />
+        </div>
 
         <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-app p-1" role="group" aria-label="Calculation mode">
           {(['forward', 'reverse'] as const).map((m) => (

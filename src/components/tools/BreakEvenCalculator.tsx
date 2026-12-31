@@ -9,6 +9,8 @@ import { NumField, num, fmt, fmtN } from './NumField';
 import { formatMoney, formatNumber } from '@/lib/format';
 import { generateBreakEvenPdf, type BreakEvenReportData } from '@/lib/pdfBreakEven';
 import { downloadPdf, sharePdfFile, type PdfDownloadResult } from '@/lib/pdfShare';
+import { brandFileName } from '@/lib/pdfBrand';
+import { BrandBar, useBrandProfile } from './BrandBar';
 import { useToast } from '@/components/Toast';
 import { PdfDeliveryNotice } from './PdfDeliveryNotice';
 import { jsPDF } from 'jspdf';
@@ -103,7 +105,7 @@ export function BreakEvenCalculator({
 
   const handlePdf = () => {
     const doc = buildDoc();
-    const result = downloadPdf(doc, 'iLoveMyProfit-BreakEven-Report.pdf');
+    const result = downloadPdf(doc, brandFileName('BreakEven-Report'));
     setDownload(result);
     setNotice('PDF download started. If it did not appear, use the link below.');
     showToast('Your PDF report is downloading now.', 'success');
@@ -113,7 +115,7 @@ export function BreakEvenCalculator({
     const doc = buildDoc();
     const result = await sharePdfFile(
       doc,
-      'iLoveMyProfit-BreakEven-Report.pdf',
+      brandFileName('BreakEven-Report'),
       whatsappMessage
     );
     if (result.status === 'downloaded') {
@@ -123,6 +125,8 @@ export function BreakEvenCalculator({
       setTimeout(() => setNotice(null), 6000);
     }
   };
+
+  const { brand, updateBrand } = useBrandProfile();
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -148,6 +152,10 @@ export function BreakEvenCalculator({
               Clear
             </button>
           </div>
+        </div>
+
+        <div className="mb-4">
+          <BrandBar brand={brand} updateBrand={updateBrand} />
         </div>
 
         <div className="flex flex-col gap-4">
@@ -265,7 +273,7 @@ export function BreakEvenCalculator({
           <PdfDeliveryNotice
             message={notice}
             downloadUrl={download?.url ?? null}
-            filename={download?.filename ?? 'iLoveMyProfit-BreakEven-Report.pdf'}
+            filename={download?.filename ?? brandFileName('BreakEven-Report')}
           />
         )}
       </Card>

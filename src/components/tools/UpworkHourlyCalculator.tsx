@@ -6,7 +6,8 @@ import { NumField, num, fmt } from './NumField';
 import { AdvisoryNote } from './AdvisoryNote';
 import { useApp } from '@/context/AppContext';
 import { useToast } from '@/components/Toast';
-import { buildPdf, summaryTable, sectionHeading } from '@/lib/pdfBrand';
+import { buildPdf, summaryTable, sectionHeading, brandFileName } from '@/lib/pdfBrand';
+import { BrandBar, useBrandProfile } from './BrandBar';
 import { downloadPdf } from '@/lib/pdfShare';
 import { jsPDF } from 'jspdf';
 
@@ -94,9 +95,11 @@ export function UpworkHourlyCalculator() {
       ]);
       return { y };
     });
-    downloadPdf(doc, 'iLoveMyProfit-Report.pdf');
+    downloadPdf(doc, brandFileName('Report'));
     showToast('Your PDF report is downloading now.', 'success');
   };
+
+  const { brand, updateBrand } = useBrandProfile();
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -122,6 +125,8 @@ export function UpworkHourlyCalculator() {
             </button>
           </div>
         </div>
+
+        <BrandBar brand={brand} updateBrand={updateBrand} />
 
         <div className="mb-4 grid grid-cols-1 gap-1 rounded-xl bg-app p-1 sm:grid-cols-2" role="group" aria-label="Calculation mode">
           {(['net', 'reverse'] as const).map((m) => (

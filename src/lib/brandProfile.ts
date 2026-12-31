@@ -46,9 +46,7 @@ export function saveBrandProfile(profile: BrandProfile): void {
 }
 
 export function clearBrandLogo(profile: BrandProfile): BrandProfile {
-  const next = { ...profile, logoDataUrl: null, rawLogoDataUrl: null };
-  saveBrandProfile(next);
-  return next;
+  return { ...profile, logoDataUrl: null, rawLogoDataUrl: null };
 }
 
 export async function processLogoImage(
@@ -64,8 +62,7 @@ export async function processLogoImage(
 
   const raw = await fileToDataUrl(file);
   const img = await loadImage(raw);
-  const processed = removeBgAndFit(img);
-  return { processed, raw };
+  return { processed: removeBgAndFit(img, removeBg), raw };
 }
 
 function fileToDataUrl(file: File): Promise<string> {
@@ -86,9 +83,11 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Flood-fills the outer background (sampled from the 4 corners) to transparent,
- *  trims empty margins, then scales to fit 320×100 at 2x DPI. */
-function removeBgAndFit(img: HTMLImageElement): string {
+/** Samples border pixels for the dominant background color, clears the whole
+ *  connected outer region (multi-seed flood fill with generous tolerance, so
+ *  anti-aliased JPEG edges don't stop the fill), feathers boundary alpha,
+ *  trims transparent margins, and scales to fit 320×100 at 2x DPI. */
+function removeBgAndFit(img: HTMLImageElement, removeBg: boolean): string {
   const w = img.naturalWidth;
   const h = img.naturalHeight;
   const canvas = document.createElement('canvas');
@@ -101,71 +100,126 @@ function removeBgAndFit(img: HTMLImageElement): string {
   const imageData = ctx.getImageData(0, 0, w, h);
   const data = imageData.data;
 
-  if (hasUniformCornerBackground(data, w, h)) {
-    floodFillBackground(data, w, h);
+  if (removeBg) {
+    const bg = dominantBorderColor(data, w, h);
+    borderFloodFill(data, w, h, bg);
+    clearCornerRemnants(data, w, h, bg);
+    featherEdges(data, w, h);
   }
 
-  const box = trimBox(data, w, h);
-  return scaleToFitted(canvas, box);
+  return scaleToFitted(canvas, trimBox(data, w, h));
 }
 
-/** Corner sample: all 4 corners must sit on one near-uniform, opaque color
- *  before background removal runs, so photos/busy artwork are left intact. */
-function hasUniformCornerBackground(data: Uint8ClampedArray, w: number, h: number): boolean {
-  const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4].map((i) => [
-    data[i],
-    data[i + 1],
-    data[i + 2],
-    data[i + 3],
-  ]);
-  if (corners.some((c) => c[3] < 250)) return false;
-  const [r0, g0, b0] = corners[0];
-  return corners.every(
-    ([r, g, b]) => Math.abs(r - r0) <= 12 && Math.abs(g - g0) <= 12 && Math.abs(b - b0) <= 12
-  );
+/** Most common quantized color along the outer border rows/columns. */
+function dominantBorderColor(data: Uint8ClampedArray, w: number, h: number): [number, number, number] {
+  const counts = new Map<number, number>();
+  const sample = (x: number, y: number) => {
+    const p = (y * w + x) * 4;
+    if (data[p + 3] < 8) return;
+    const key = ((data[p] >> 3) << 10) | ((data[p + 1] >> 3) << 5) | (data[p + 2] >> 3);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  };
+  for (let x = 0; x < w; x++) {
+    sample(x, 0);
+    sample(x, h - 1);
+  }
+  for (let y = 0; y < h; y++) {
+    sample(0, y);
+    sample(w - 1, y);
+  }
+  let bestKey = -1;
+  let bestCount = -1;
+  counts.forEach((count, key) => {
+    if (count > bestCount) {
+      bestCount = count;
+      bestKey = key;
+    }
+  });
+  if (bestKey < 0) return [255, 255, 255];
+  // Decode the 5-5-5 quantized key back to an RGB midpoint.
+  return [
+    (((bestKey >> 10) & 31) << 3) + 4,
+    (((bestKey >> 5) & 31) << 3) + 4,
+    ((bestKey & 31) << 3) + 4,
+  ];
 }
 
-/** Edge-connected BFS from every border pixel whose color matches the corner
- *  background (with tolerance). Only pixels connected to the border are
- *  cleared, so background-colored shapes inside the logo survive. */
-function floodFillBackground(data: Uint8ClampedArray, w: number, h: number): void {
-  const [br, bg, bb] = [data[0], data[1], data[2]];
+function dist2(r: number, g: number, b: number, bg: [number, number, number]): number {
+  const dr = r - bg[0];
+  const dg = g - bg[1];
+  const db = b - bg[2];
+  return dr * dr + dg * dg + db * db;
+}
+
+/** Flood-fills from every border pixel whose color is within 55 RGB distance
+ *  of the background; clearing propagates through connected same-color pixels
+ *  so dark navy/black and JPEG-noise backgrounds are removed fully. */
+function borderFloodFill(data: Uint8ClampedArray, w: number, h: number, bg: [number, number, number]): void {
+  const CLEAR_DIST2 = 55 * 55;
   const visited = new Uint8Array(w * h);
   const queue: number[] = [];
-
-  const match = (i: number): boolean => {
-    const p = i * 4;
-    return (
-      Math.abs(data[p] - br) <= 28 &&
-      Math.abs(data[p + 1] - bg) <= 28 &&
-      Math.abs(data[p + 2] - bb) <= 28 &&
-      data[p + 3] > 0
-    );
+  const push = (i: number) => {
+    if (!visited[i]) {
+      visited[i] = 1;
+      queue.push(i);
+    }
   };
 
   for (let x = 0; x < w; x++) {
-    queue.push(x, (h - 1) * w + x);
+    push(x);
+    push((h - 1) * w + x);
   }
   for (let y = 0; y < h; y++) {
-    queue.push(y * w, y * w + w - 1);
+    push(y * w);
+    push(y * w + w - 1);
   }
 
   while (queue.length > 0) {
     const i = queue.pop()!;
-    if (visited[i]) continue;
-    visited[i] = 1;
-    if (!match(i)) continue;
     const p = i * 4;
+    if (data[p + 3] === 0) continue;
+    if (dist2(data[p], data[p + 1], data[p + 2], bg) >= CLEAR_DIST2) continue;
     data[p + 3] = 0;
     const x = i % w;
     const y = (i - x) / w;
-    if (x > 0) queue.push(i - 1);
-    if (x < w - 1) queue.push(i + 1);
-    if (y > 0) queue.push(i - w);
-    if (y < h - 1) queue.push(i + w);
+    if (x > 0) push(i - 1);
+    if (x < w - 1) push(i + 1);
+    if (y > 0) push(i - w);
+    if (y < h - 1) push(i + w);
   }
+}
 
-  featherEdges(data, w, h);
+/** Corner specks left outside the central content box that are near the
+ *  background (or near pure black/white) are cleared even if the flood fill
+ *  was cut off by an anti-aliased seam. */
+function clearCornerRemnants(data: Uint8ClampedArray, w: number, h: number, bg: [number, number, number]): void {
+  const REMNANT_DIST2 = 42 * 42;
+  // Central bounding box of opaque pixels; anything outside it is "edge".
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (data[(y * w + x) * 4 + 3] > 8) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < 0) return;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (x >= minX && x <= maxX && y >= minY && y <= maxY) continue;
+      const i = y * w + x;
+      const p = i * 4;
+      if (data[p + 3] === 0) continue;
+      const d = dist2(data[p], data[p + 1], data[p + 2], bg);
+      const nearBg = d < REMNANT_DIST2;
+      const nearBlack = dist2(data[p], data[p + 1], data[p + 2], [0, 0, 0]) < REMNANT_DIST2;
+      const nearWhite = dist2(data[p], data[p + 1], data[p + 2], [255, 255, 255]) < REMNANT_DIST2;
+      if (nearBg || nearBlack || nearWhite) data[p + 3] = 0;
+    }
+  }
 }
 
 /** Pixels adjacent to transparency get softened alpha for smooth PDF edges. */
@@ -208,18 +262,13 @@ function trimBox(data: Uint8ClampedArray, w: number, h: number) {
 
 function scaleToFitted(source: HTMLCanvasElement, box: { x: number; y: number; w: number; h: number }): string {
   const out = document.createElement('canvas');
-  const fit = fitWithin(box.w, box.h, FIT_W, FIT_H);
-  out.width = Math.max(1, Math.round(fit.w * SCALE));
-  out.height = Math.max(1, Math.round(fit.h * SCALE));
+  const ratio = Math.min(FIT_W / box.w, FIT_H / box.h, 1);
+  out.width = Math.max(1, Math.round(box.w * ratio * SCALE));
+  out.height = Math.max(1, Math.round(box.h * ratio * SCALE));
   const ctx = out.getContext('2d');
   if (!ctx) throw new Error('Your browser could not process this image.');
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(source, box.x, box.y, box.w, box.h, 0, 0, out.width, out.height);
   return out.toDataURL('image/png');
-}
-
-function fitWithin(srcW: number, srcH: number, maxW: number, maxH: number) {
-  const ratio = Math.min(maxW / srcW, maxH / srcH, 1);
-  return { w: srcW * ratio, h: srcH * ratio };
 }

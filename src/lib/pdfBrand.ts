@@ -236,3 +236,15 @@ export function money(v: number, symbol: string): string {
 export function count(v: number): string {
   return formatNumber(v);
 }
+
+/** File name without any site prefix: "[BusinessName]-Type.pdf" when a name is
+ *  saved, otherwise just "Type.pdf" (e.g. "Profit-Report.pdf"). */
+export function brandFileName(docType: string): string {
+  const { businessName } = loadBrandProfile();
+  const name = businessName
+    .trim()
+    .replace(/[^a-z0-9]+/gi, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
+  return name ? `${name}-${docType}.pdf` : `${docType}.pdf`;
+}

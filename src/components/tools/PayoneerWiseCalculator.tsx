@@ -5,7 +5,8 @@ import { Card } from '@/components/Card';
 import { NumField, num } from './NumField';
 import { AdvisoryNote } from './AdvisoryNote';
 import { useToast } from '@/components/Toast';
-import { buildPdf, summaryTable, sectionHeading } from '@/lib/pdfBrand';
+import { buildPdf, summaryTable, sectionHeading, brandFileName } from '@/lib/pdfBrand';
+import { BrandBar, useBrandProfile } from './BrandBar';
 import { downloadPdf } from '@/lib/pdfShare';
 import { jsPDF } from 'jspdf';
 
@@ -129,12 +130,14 @@ export function PayoneerWiseCalculator() {
       ]);
       return { y };
     });
-    downloadPdf(doc, 'iLoveMyProfit-Report.pdf');
+    downloadPdf(doc, brandFileName('Report'));
     showToast('Your PDF report is downloading now.', 'success');
   };
 
   const selectClass =
     'w-full rounded-xl border border-line bg-app px-3.5 py-2.5 text-sm font-semibold text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20';
+
+  const { brand, updateBrand } = useBrandProfile();
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -148,6 +151,10 @@ export function PayoneerWiseCalculator() {
           >
             <RotateCcw size={13} aria-hidden="true" /> Reset Rates
           </button>
+        </div>
+
+        <div className="mb-4">
+          <BrandBar brand={brand} updateBrand={updateBrand} />
         </div>
 
         <div className="flex flex-col gap-4">
