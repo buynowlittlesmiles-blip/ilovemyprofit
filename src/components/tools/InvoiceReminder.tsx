@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Eraser, Download, MessageCircle, Copy, Check, Clock, AlertCircle, CalendarClock, RefreshCw } from 'lucide-react';
+import { Sparkles, Eraser, Download, MessageCircle, Copy, Check, Clock, AlertCircle, CalendarClock, RefreshCw, FileText } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Card } from '@/components/Card';
 import { NumField, num } from './NumField';
@@ -11,6 +11,7 @@ import { generateInvoicePdf, type InvoiceReportData } from '@/lib/pdfInvoice';
 import { TEMPLATES, formatDayTxt, type FeeMode, type Stage } from '@/lib/reminderTemplates';
 import { downloadPdf, sharePdfFile, type PdfDownloadResult } from '@/lib/pdfShare';
 import { brandFileName } from '@/lib/pdfBrand';
+import { PdfPreviewModal } from './PdfPreviewModal';
 import { useToast } from '@/components/Toast';
 import { PdfDeliveryNotice } from './PdfDeliveryNotice';
 import { jsPDF } from 'jspdf';
@@ -45,6 +46,7 @@ export function InvoiceReminder({
   const { showToast } = useToast();
   const [clientName, setClientName] = useState(presetSample ? 'Acme Trading Co.' : '');
   const { brand, updateBrand } = useBrandProfile();
+  const [previewDoc, setPreviewDoc] = useState<jsPDF | null>(null);
   const senderName = brand.businessName;
 
   const [amount, setAmount] = useState(presetSample ? '45000' : '');
@@ -215,11 +217,15 @@ export function InvoiceReminder({
       showToast('Please enter an invoice amount and select a due date before downloading the PDF.', 'info');
       return;
     }
+    setPreviewDoc(buildDoc());
+  };
+
+  const handleDownloadFromPreview = () => {
     const doc = buildDoc();
     const result = downloadPdf(doc, brandFileName('Payment-Reminder'));
     setDownload(result);
     setNotice('PDF download started. If it did not appear, use the link below.');
-    showToast('Your PDF notice is downloading now.', 'success');
+    setPreviewDoc(null);
   };
 
   const handleWhatsApp = async () => {
@@ -485,6 +491,15 @@ export function InvoiceReminder({
             whileTap={{ scale: 0.97 }}
             type="button"
             onClick={handlePdf}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-app px-4 py-3 text-sm font-semibold text-ink transition-all duration-200 hover:border-accent hover:text-accent"
+          >
+            <FileText size={16} aria-hidden="true" />
+            Preview PDF
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            type="button"
+            onClick={handleDownloadFromPreview}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:brightness-110"
           >
             <Download size={16} aria-hidden="true" />
@@ -509,6 +524,14 @@ export function InvoiceReminder({
           />
         )}
       </Card>
+
+      {previewDoc && (
+        <PdfPreviewModal
+          doc={previewDoc}
+          filename={brandFileName('Payment-Reminder')}
+          onClose={() => setPreviewDoc(null)}
+        />
+      )}
     </div>
   );
 }
